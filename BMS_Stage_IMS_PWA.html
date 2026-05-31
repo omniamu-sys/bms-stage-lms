@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>BMS Stage Coordinator IMS &ndash; 2026&ndash;2027</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+*{box-sizing:border-box;margin:0;padding:0;}
+:root{--navy:#1B2A4A;--blue:#2E5FA3;--teal:#17768C;--green:#1A4A2A;--red:#8B1A1A;--amber:#7A3A00;--lgray:#F2F4F8;--mgray:#D5DBE8;--sidebar:244px;}
+body{font-family:'Inter','Segoe UI',sans-serif;background:#eef0f6;color:#1a1a2e;min-height:100vh;}
+::-webkit-scrollbar{width:5px;height:5px;}::-webkit-scrollbar-thumb{background:#c5cde0;border-radius:3px;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:translateY(0);}}
+@keyframes slideIn{from{opacity:0;transform:translateX(-10px);}to{opacity:1;transform:translateX(0);}}
+#app{display:flex;min-height:100vh;}
+#sidebar{width:var(--sidebar);background:var(--navy);display:flex;flex-direction:column;min-height:100vh;position:fixed;top:0;left:0;bottom:0;z-index:200;}
+#main{margin-left:var(--sidebar);flex:1;display:flex;flex-direction:column;min-height:100vh;}
+#topbar{background:#fff;border-bottom:1px solid #e2e6f0;padding:0 26px;height:56px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.06);}
+#content{flex:1;padding:26px;}
+.sb-brand{padding:20px 18px 14px;border-bottom:1px solid #243557;}
+.sb-school{font-size:10px;font-weight:700;color:#8899bb;text-transform:uppercase;letter-spacing:.12em;}
+.sb-title{font-size:15px;font-weight:800;color:#fff;margin-top:3px;}
+.sb-sub{font-size:10px;color:#6680aa;margin-top:2px;}
+.sb-sec{padding:10px 10px 4px;font-size:9px;font-weight:700;color:#4a5f80;text-transform:uppercase;letter-spacing:.1em;}
+.sb-nav{padding:6px 8px;flex:1;overflow-y:auto;}
+.sb-btn{display:flex;align-items:center;gap:9px;width:100%;padding:8px 11px;border-radius:9px;border:none;background:transparent;color:#8899bb;font-size:12px;font-weight:500;cursor:pointer;margin-bottom:1px;transition:all .15s;text-align:left;font-family:inherit;}
+.sb-btn:hover{background:#243557;color:#cdd8ee;}.sb-btn.active{background:var(--blue);color:#fff;font-weight:700;}
+.sb-btn .ic{width:18px;text-align:center;flex-shrink:0;}
+.sb-footer{padding:11px 16px;border-top:1px solid #243557;font-size:10px;color:#4a5f80;}
+.tb-title{font-size:14px;font-weight:800;color:var(--navy);}
+.tb-meta{display:flex;align-items:center;gap:12px;}
+.tb-date{font-size:11px;color:#adb5bd;}
+.tb-warn{font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;background:#fddede;color:var(--red);display:none;}
+.page{display:none;animation:slideIn .18s;}.page.active{display:block;}
+.card{background:#fff;border-radius:13px;box-shadow:0 1px 8px rgba(0,0,0,.07);padding:20px 22px;}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:12px;margin-bottom:20px;}
+.stat-card{background:#fff;border-radius:13px;box-shadow:0 1px 8px rgba(0,0,0,.07);padding:14px 18px;display:flex;align-items:center;gap:12px;border-left:4px solid transparent;}
+.stat-icon{width:40px;height:40px;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.stat-val{font-size:26px;font-weight:900;color:var(--navy);line-height:1;}.stat-lbl{font-size:10px;font-weight:700;color:#6c757d;margin-top:2px;text-transform:uppercase;letter-spacing:.05em;}.stat-sub{font-size:10px;color:#adb5bd;margin-top:2px;}
+.sec-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}.sec-hdr h2{font-size:15px;font-weight:800;color:var(--navy);}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:14px;}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}.gf{grid-column:1/-1;}
+.mb14{margin-bottom:14px;}.mb18{margin-bottom:18px;}.mb22{margin-bottom:22px;}
+.flex{display:flex;}.ai{align-items:center;}.jb{justify-content:space-between;}.g8{gap:8px;}.g10{gap:10px;}.g12{gap:12px;}.g16{gap:16px;}.g20{gap:20px;}.wrap{flex-wrap:wrap;}
+.table-wrap{overflow-x:auto;border-radius:9px;border:1px solid #eef0f6;}
+table{width:100%;border-collapse:collapse;font-size:12px;}
+th{padding:9px 13px;text-align:left;font-weight:700;color:#6c757d;font-size:10px;text-transform:uppercase;letter-spacing:.05em;border-bottom:2px solid #eef0f6;background:#f8f9fa;white-space:nowrap;}
+td{padding:9px 13px;border-bottom:1px solid #f5f6fa;vertical-align:middle;}
+tr:last-child td{border-bottom:none;}tr:hover td{background:#fafbff;}
+.empty-row{text-align:center;color:#adb5bd;padding:26px;font-size:12.5px;}
+.badge{padding:2px 9px;border-radius:20px;font-size:10px;font-weight:700;white-space:nowrap;display:inline-block;}
+.b-l1{background:#d4edda;color:#1A4A2A;}.b-l2{background:#fff3cd;color:#7A3A00;}.b-l3{background:#ffe5cc;color:#7a3a00;}.b-l4{background:#fddede;color:#8B1A1A;}
+.b-blue{background:#D6E4F7;color:#2E5FA3;}.b-gray{background:#e9ecef;color:#495057;}
+.alert{border-radius:11px;padding:11px 16px;display:flex;align-items:flex-start;gap:11px;margin-bottom:14px;border:1.5px solid;}
+.alert-icon{font-size:18px;flex-shrink:0;margin-top:1px;}.al-t{font-weight:800;font-size:13px;}.al-s{font-size:11px;margin-top:3px;}
+.alert-red{background:#fddede;border-color:#dc3545;}.alert-red .al-t{color:#7b1c1c;}.alert-red .al-s{color:#a93226;}
+.alert-amber{background:#fff3cd;border-color:#ffc107;}.alert-amber .al-t{color:#856404;}.alert-amber .al-s{color:#9a7500;}
+.alert-green{background:#d4edda;border-color:#28a745;}.alert-green .al-t{color:#1A4A2A;}.alert-green .al-s{color:#155724;}
+.alert-blue{background:#D6E4F7;border-color:#2E5FA3;}.alert-blue .al-t{color:#1B2A4A;}.alert-blue .al-s{color:#2E5FA3;}
+.prog-wrap{height:6px;background:#eef0f6;border-radius:4px;overflow:hidden;margin-top:4px;}.prog-bar{height:100%;border-radius:4px;transition:width .4s;}
+.info-box{padding:9px 12px;background:#f8f9fa;border-radius:8px;}.info-lbl{font-size:9px;font-weight:700;color:#adb5bd;text-transform:uppercase;}.info-val{font-size:12.5px;font-weight:700;color:var(--navy);margin-top:2px;}
+.field{margin-bottom:12px;}.field-label{display:block;font-size:10px;font-weight:700;color:#6c757d;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px;}.freq{color:#dc3545;margin-left:3px;}
+input[type=text],input[type=date],input[type=time],input[type=number],input[type=email],input[type=tel],select,textarea{width:100%;padding:7px 11px;border:1.5px solid #dee2e6;border-radius:8px;font-size:12.5px;color:#212529;background:#fff;outline:none;font-family:inherit;transition:border-color .15s;}
+input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 3px rgba(46,95,163,.08);}textarea{resize:vertical;}
+.chk{display:flex;align-items:center;gap:7px;cursor:pointer;font-size:12.5px;color:#495057;}.chk input{width:14px;height:14px;accent-color:var(--navy);cursor:pointer;}
+.btn{border-radius:8px;padding:8px 16px;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;font-family:inherit;border:none;display:inline-flex;align-items:center;gap:5px;}
+.btn:disabled{opacity:.5;cursor:not-allowed;}
+.btn-primary{background:var(--navy);color:#fff;}.btn-primary:hover{background:#243557;}
+.btn-blue{background:var(--blue);color:#fff;}.btn-blue:hover{background:#2452a0;}
+.btn-secondary{background:#fff;color:var(--navy);border:1.5px solid var(--navy);}.btn-secondary:hover{background:var(--lgray);}
+.btn-danger{background:#dc3545;color:#fff;}.btn-danger:hover{background:#b02a37;}
+.btn-ghost{background:transparent;color:#6c757d;border:1.5px solid #dee2e6;}.btn-ghost:hover{background:#f8f9fa;}
+.btn-sm{padding:5px 11px;font-size:11px;}.btn-xs{padding:3px 8px;font-size:10.5px;}
+.modal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;display:flex;align-items:center;justify-content:center;padding:18px;}
+.modal-box{background:#fff;border-radius:16px;width:100%;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.3);}
+.wide{max-width:860px;}.narrow{max-width:540px;}.xwide{max-width:1060px;}
+.modal-hdr{padding:16px 22px;border-bottom:1px solid #eef0f6;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;background:#fff;z-index:1;border-radius:16px 16px 0 0;}
+.modal-hdr h3{font-size:14.5px;font-weight:800;color:var(--navy);}.modal-close{background:none;border:none;font-size:20px;cursor:pointer;color:#adb5bd;line-height:1;}
+.modal-body{padding:22px;}
+.fsec{font-weight:800;font-size:10px;color:#fff;padding:5px 12px;border-radius:7px;margin:14px 0 8px;text-transform:uppercase;letter-spacing:.08em;}
+.toast{position:fixed;bottom:24px;right:24px;background:var(--navy);color:#fff;padding:10px 20px;border-radius:11px;font-size:12.5px;font-weight:700;box-shadow:0 8px 28px rgba(0,0,0,.25);z-index:2000;animation:fadeIn .2s;}
+.sg-ban{background:#fddede;border:2px solid #dc3545;border-radius:11px;padding:11px 16px;display:flex;align-items:center;gap:11px;margin-bottom:14px;}
+.sg-ban .sg-i{font-size:20px;}.sg-ban .sg-t{font-size:12px;font-weight:700;color:var(--red);}
+.bip-ban{background:linear-gradient(135deg,var(--navy),var(--blue));border-radius:11px;padding:13px 18px;color:#fff;margin-bottom:14px;}
+.bip-ban .bt{font-size:12.5px;font-weight:800;}.bip-ban .bs{font-size:10.5px;color:#cdd8ee;margin-top:3px;}
+.rest-q{background:var(--lgray);border-left:4px solid var(--blue);border-radius:0 7px 7px 0;padding:9px 13px;margin-bottom:7px;font-size:12px;color:var(--navy);font-weight:600;}
+.duty-tag{display:inline-block;padding:2px 8px;background:#D6E4F7;color:var(--blue);border-radius:5px;font-size:10.5px;font-weight:700;margin:2px;}
+</style>
+
+<script>
+// Register Web App Manifest dynamically
+const manifestData = {
+  "name": "BMS Stage Coordinator IMS",
+  "short_name": "BMS Stage IMS",
+  "description": "British Modern School Stage Coordinator IMS 2026-2027",
+  "start_url": ".",
+  "display": "standalone",
+  "orientation": "landscape",
+  "background_color": "#eef0f6",
+  "theme_color": "#1B2A4A",
+  "icons": [
+    {
+      "src": "data:image/svg+xml;base64," + btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'><rect width='192' height='192' rx='24' fill='%231B2A4A'/><text x='96' y='120' font-family='Arial' font-size='80' font-weight='900' fill='white' text-anchor='middle'>B</text></svg>`),
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "data:image/svg+xml;base64," + btoa(`<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'><rect width='512' height='512' rx='60' fill='%231B2A4A'/><text x='256' y='320' font-family='Arial' font-size='220' font-weight='900' fill='white' text-anchor='middle'>B</text></svg>`),
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+};
+const blob = new Blob([JSON.stringify(manifestData)], {type: 'application/json'});
+const manifestURL = URL.createObjectURL(blob);
+const link = document.createElement('link');
+link.rel = 'manifest';
+link.href = manifestURL;
+document.head.appendChild(link);
+
+// Theme color meta
+const meta = document.createElement('meta');
+meta.name = 'theme-color';
+meta.content = '#1B2A4A';
+document.head.appendChild(meta);
+
+// Apple PWA meta tags
+['apple-mobile-web-app-capable','mobile-web-app-capable'].forEach(name => {
+  const m = document.createElement('meta');
+  m.name = name; m.content = 'yes';
+  document.head.appendChild(m);
+});
+const appleTitleMeta = document.createElement('meta');
+appleTitleMeta.name = 'apple-mobile-web-app-title';
+appleTitleMeta.content = 'BMS Stage IMS';
+document.head.appendChild(appleTitleMeta);
+</script>
+
+<style>
+/* PWA / Mobile responsive */
+@media (max-width: 768px) {
+  :root { --sidebar: 210px; }
+  .sb-title { font-size: 13px; }
+  .sb-btn { font-size: 11.5px; padding: 8px 10px; }
+  #content { padding: 14px; }
+  .stats-grid { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .g2 { grid-template-columns: 1fr; }
+  .g3 { grid-template-columns: 1fr 1fr; }
+  .modal-box.xwide, .modal-box.wide { max-width: 98vw; }
+  .modal-body { padding: 16px; }
+  td, th { padding: 7px 9px; font-size: 11px; }
+  .btn { padding: 7px 12px; font-size: 11.5px; }
+  .tb-title { font-size: 12px; }
+  .sec-hdr h2 { font-size: 13px; }
+  .stat-val { font-size: 22px; }
+}
+@media (max-width: 540px) {
+  :root { --sidebar: 0px; }
+  #sidebar { position: fixed; left: -240px; transition: left .3s; z-index: 300; width: 240px; }
+  #sidebar.open { left: 0; }
+  #main { margin-left: 0; }
+  #topbar { padding: 0 12px; }
+  .tb-menu-btn { display: flex !important; }
+  .g3 { grid-template-columns: 1fr; }
+  .stats-grid { grid-template-columns: 1fr 1fr; }
+}
+.tb-menu-btn { display: none; background: none; border: none; font-size: 22px; cursor: pointer; color: var(--navy); margin-right: 8px; line-height: 1; }
+#sb-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,.4); z-index: 299; }
+#sb-overlay.show { display: block; }
+/* Larger touch targets */
+.sb-btn { min-height: 40px; }
+.btn { min-height: 36px; }
+input, select, textarea { font-size: 16px !important; min-height: 38px; }
+</style>
+
+</head>
+<body>
+<div id="app">
+<div id="sidebar">
+  <div class="sb-brand">
+    <div class="sb-school">British Modern School</div>
+    <div class="sb-title">Stage Coordinator IMS</div>
+    <div class="sb-sub">Year 1 &amp; Year 2 &middot; 2026&ndash;2027</div>
+  </div>
+  <div class="sb-nav">
+    <div class="sb-sec">Overview</div>
+    <button class="sb-btn active" onclick="nav('dashboard')"><span class="ic">&#128202;</span> Dashboard</button>
+    <div class="sb-sec">Student Records</div>
+    <button class="sb-btn" onclick="nav('students')"><span class="ic">&#128100;</span> Students</button>
+    <button class="sb-btn" onclick="nav('attendance')"><span class="ic">&#128197;</span> Attendance</button>
+    <button class="sb-btn" onclick="nav('bip')"><span class="ic">&#128204;</span> BIP / Support Plans</button>
+    <div class="sb-sec">Behaviour</div>
+    <button class="sb-btn" onclick="nav('incidents')"><span class="ic">&#9888;&#65039;</span> Incident Log</button>
+    <button class="sb-btn" onclick="nav('conduct')"><span class="ic">&#128203;</span> Conduct Framework</button>
+    <button class="sb-btn" onclick="nav('restorative')"><span class="ic">&#129309;</span> Restorative Practice</button>
+    <div class="sb-sec">Communication</div>
+    <button class="sb-btn" onclick="nav('contacts')"><span class="ic">&#128222;</span> Parent Log</button>
+    <button class="sb-btn" onclick="nav('recognition')"><span class="ic">&#11088;</span> Recognition</button>
+    <div class="sb-sec">School</div>
+    <button class="sb-btn" onclick="nav('staff')"><span class="ic">&#128104;&#8205;&#127979;</span> Staff</button>
+    <button class="sb-btn" onclick="nav('duty')"><span class="ic">&#128737;&#65039;</span> Duty Rota</button>
+    <button class="sb-btn" onclick="nav('safeguarding')"><span class="ic">&#128274;</span> Safeguarding</button>
+  </div>
+  <div class="sb-footer">
+    <div style="font-weight:700;color:#6680aa;font-size:10px;">Data saved locally</div>
+    <div style="color:#8899bb;font-size:10px;margin-top:1px;" id="sb-counts">Loading&hellip;</div>
+  </div>
+</div>
+<div id="main">
+  <div id="topbar">
+    <div class="tb-title" id="tb-title">&#128202; Dashboard</div>
+    <div class="tb-meta">
+      <div class="tb-warn" id="tb-warn"></div>
+      <button class="btn btn-ghost btn-sm" onclick="showDataManager()" style="font-size:11px;">&#128196; Data Manager</button><div class="tb-date" id="tb-date"></div>
+    </div>
+  </div>
+  <div id="content">
+    <div id="page-dashboard" class="page active"></div>
+    <div id="page-students" class="page"></div>
+    <div id="page-attendance" class="page"></div>
+    <div id="page-bip" class="page"></div>
+    <div id="page-incidents" class="page"></div>
+    <div id="page-conduct" class="page"></div>
+    <div id="page-restorative" class="page"></div>
+    <div id="page-contacts" class="page"></div>
+    <div id="page-recognition" class="page"></div>
+    <div id="page-staff" class="page"></div>
+    <div id="page-duty" class="page"></div>
+    <div id="page-safeguarding" class="page"></div>
+  </div>
+</div>
+</div>
+<div id="modal-root"></div>
+<div id="toast-root"></div>
+<script>
+'use strict';
+const DB={get(k){try{const v=localStorage.getItem(k);return v?JSON.parse(v):null;}catch{return null;}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch{}}};
+const SEED_STUDENTS=[{id:"STU-001",name:"Youssef Al-Rashid",stage:"Year 1",form:"1A",dob:"2018-03-14",gender:"Male",guardian:"Ahmed Al-Rashid",phone:"0501234567",email:"a.rashid@bms.edu",bip:false,bipId:"",counsellorRef:false,medicalNote:"",notes:""},{id:"STU-002",name:"Layla Hassan",stage:"Year 1",form:"1B",dob:"2018-07-22",gender:"Female",guardian:"Fatima Hassan",phone:"0507654321",email:"f.hassan@bms.edu",bip:true,bipId:"BIP-001",counsellorRef:true,medicalNote:"Possible developmental assessment pending – external referral initiated September 2026.",notes:"Emotional dysregulation. CICO active. External referral in progress."},{id:"STU-003",name:"Omar Khalil",stage:"Year 2",form:"2A",dob:"2017-11-05",gender:"Male",guardian:"Khaled Khalil",phone:"0509876543",email:"k.khalil@bms.edu",bip:true,bipId:"BIP-002",counsellorRef:true,medicalNote:"",notes:"Physical aggression – Level 4. BIP active. DSL notified. OSS completed."},{id:"STU-004",name:"Sara El-Masry",stage:"Year 1",form:"1A",dob:"2018-01-30",gender:"Female",guardian:"Mona El-Masry",phone:"0502345678",email:"m.masry@bms.edu",bip:false,bipId:"",counsellorRef:false,medicalNote:"",notes:"Social isolation. Buddy system assigned."},{id:"STU-005",name:"Adam Nasser",stage:"Year 2",form:"2B",dob:"2017-09-18",gender:"Male",guardian:"Rami Nasser",phone:"0506543210",email:"r.nasser@bms.edu",bip:false,bipId:"",counsellorRef:false,medicalNote:"",notes:"Repeated peer conflict. Restorative conversation completed."},{id:"STU-006",name:"Nour Ibrahim",stage:"Year 1",form:"1C",dob:"2018-05-12",gender:"Female",guardian:"Samir Ibrahim",phone:"0508765432",email:"s.ibrahim@bms.edu",bip:false,bipId:"",counsellorRef:false,medicalNote:"",notes:""}];
+const SEED_STAFF=[{id:"STF-001",name:"Omnia Mohammed Farouk",role:"Stage Coordinator",dept:"Pastoral",email:"o.farouk@bms.edu",phone:"ext.101",dsl:false},{id:"STF-002",name:"Ms. Rana Saleh",role:"Class Teacher",dept:"Year 1A",email:"r.saleh@bms.edu",phone:"ext.102",dsl:false},{id:"STF-003",name:"Mr. Tarek Amin",role:"Class Teacher",dept:"Year 1B",email:"t.amin@bms.edu",phone:"ext.103",dsl:false},{id:"STF-004",name:"Ms. Dina Moustafa",role:"Class Teacher",dept:"Year 2A",email:"d.moustafa@bms.edu",phone:"ext.104",dsl:false},{id:"STF-005",name:"Mr. Yusuf Sallam",role:"School Counsellor",dept:"Wellbeing",email:"y.sallam@bms.edu",phone:"ext.105",dsl:false},{id:"STF-006",name:"Dr. Hana Rashwan",role:"Designated Safeguarding Lead",dept:"Safeguarding",email:"h.rashwan@bms.edu",phone:"ext.100",dsl:true}];
+const SEED_INCIDENTS=[{id:"INC-001",date:"2026-09-15",time:"10:20",period:"Period 2",studentId:"STU-003",staffId:"STF-004",location:"Classroom",witness:"Ms. Dina Moustafa",category:"Physical Aggression",severity:"Level 4 – Severe",cocCode:"302",trigger:"Peer provocation during group work",description:"Student struck peer on shoulder during group activity. Peer visibly distressed. Immediate separation. DSL and Principal notified same session.",action:"Immediate removal. DSL and Principal notified. Parents called same session.",intervention:"Safeguarding",consequence:"Out-of-School Suspension 3 days. Safety Plan. BIP initiated.",evidence:"Witness Account",repeat:true,priorCount:2,bipExists:true,dslNotified:true,safetyPlan:true,parentContacted:"Yes",parentName:"Khaled Khalil",contactMethod:"Phone Call",contactDate:"2026-09-15",contactTime:"11:00",parentResponse:"Father acknowledged. Agreed to in-person meeting 17 September.",counselorReferral:"Yes",coordinatorFollowup:"Yes",status:"Monitoring",reviewDate:"2026-09-29",notes:"BIP reviewed. Safety plan active. Counsellor sessions twice weekly."},{id:"INC-002",date:"2026-09-20",time:"09:00",period:"Morning Assembly",studentId:"STU-002",staffId:"STF-001",location:"Assembly",witness:"",category:"Emotional Dysregulation",severity:"Level 3 – Significant",cocCode:"109",trigger:"Transition from bus to assembly",description:"Extended emotional outburst during assembly transition. Unable to regulate for 15 minutes. Calm corner used.",action:"Calm corner. CICO check-in. Counsellor informed same day.",intervention:"Supportive",consequence:"Restorative Reflection. Parent notified. Counsellor session booked.",evidence:"None",repeat:true,priorCount:4,bipExists:true,dslNotified:false,safetyPlan:false,parentContacted:"Yes",parentName:"Fatima Hassan",contactMethod:"Phone Call",contactDate:"2026-09-20",contactTime:"15:00",parentResponse:"Parent aware. Agreed on home-school log.",counselorReferral:"Yes",coordinatorFollowup:"Yes",status:"Monitoring",reviewDate:"2026-09-27",notes:"Trigger: transitions. CICO active. External referral in progress."},{id:"INC-003",date:"2026-10-02",time:"11:45",period:"Break",studentId:"STU-005",staffId:"STF-002",location:"Playground",witness:"Ms. Rana Saleh",category:"Peer Conflict",severity:"Level 2 – Repeated",cocCode:"108",trigger:"Argument over ball game",description:"Verbal altercation escalated to pushing. Both separated. No injuries. Same pair involved two weeks prior.",action:"Separated. Both spoken to individually. Restorative conversation scheduled.",intervention:"Restorative",consequence:"Restorative Reflection. Parents notified.",evidence:"Witness Account",repeat:true,priorCount:1,bipExists:false,dslNotified:false,safetyPlan:false,parentContacted:"Yes",parentName:"Rami Nasser",contactMethod:"Phone Call",contactDate:"2026-10-02",contactTime:"14:30",parentResponse:"Cooperative. Will reinforce at home.",counselorReferral:"No",coordinatorFollowup:"Yes",status:"Improving",reviewDate:"2026-10-09",notes:"Restorative conversation completed 05/05."}];
+const SEED_ATTENDANCE=[{id:"ATT-001",studentId:"STU-001",date:"2026-09-12",status:"Present",note:""},{id:"ATT-002",studentId:"STU-002",date:"2026-09-12",status:"Late",note:"Arrived 08:15."},{id:"ATT-003",studentId:"STU-003",date:"2026-09-12",status:"OSS",note:"Suspension Day 2."},{id:"ATT-004",studentId:"STU-004",date:"2026-09-12",status:"Present",note:""},{id:"ATT-005",studentId:"STU-005",date:"2026-09-12",status:"Present",note:""}];
+const SEED_BIPS=[{id:"BIP-001",studentId:"STU-002",created:"2026-09-10",reviewDate:"2026-09-10",status:"Active",behaviourFocus:"Emotional dysregulation during transitions",triggers:"Transitions, loud environments, changes to routine",tier1:"Calm corner access. Visual schedule. Consistent calm adult response. Choice-based language only.",tier2:"CICO system daily. Trigger log maintained by teacher. Weekly review.",tier3:"Counsellor twice weekly. External psychologist referral initiated. No punitive consequences pending assessment.",responsibleStaff:"STF-001,STF-005",parentSigned:true,studentSigned:false,notes:"Parent meeting 12 September. Referral letter sent."},{id:"BIP-002",studentId:"STU-003",created:"2026-09-16",reviewDate:"2026-09-30",status:"Active",behaviourFocus:"Physical aggression toward peers",triggers:"Peer conflict during group tasks, perceived unfairness",tier1:"Seating near teacher. No unsupervised group tasks. Calm corner access.",tier2:"Safety plan active. Daily coordinator check-in. Peer mapping in place.",tier3:"Counsellor 2x weekly. DSL oversight. Fortnightly parent meetings.",responsibleStaff:"STF-001,STF-005,STF-006",parentSigned:true,studentSigned:true,notes:"OSS completed. Return-to-school meeting 18 September."}];
+const SEED_CONTACTS=[{id:"CON-001",date:"2026-09-15",studentId:"STU-003",parentName:"Khaled Khalil",method:"Phone Call",staffId:"STF-001",type:"Behaviour Concern – Level 4",summary:"Informed parent of physical aggression. Discussed OSS, safety plan, BIP, CoC pathway.",outcome:"Agreed in-person meeting 17 September. Full cooperation.",followUp:"BIP sign-off 17 September. Fortnightly update calls."},{id:"CON-002",date:"2026-09-20",studentId:"STU-002",parentName:"Fatima Hassan",method:"Phone Call",staffId:"STF-001",type:"Behaviour Concern – Level 3",summary:"Informed parent of emotional dysregulation. Discussed CICO and external referral.",outcome:"Agreed home-school communication log.",followUp:"Weekly update call."},{id:"CON-003",date:"2026-10-01",studentId:"STU-001",parentName:"Ahmed Al-Rashid",method:"Written Note",staffId:"STF-002",type:"Positive Recognition",summary:"Star of the Week. Exceptional kindness helping new peer settle.",outcome:"Parent very pleased. Acknowledged via LMS.",followUp:"None required."}];
+const SEED_RECOGNITION=[{id:"REC-001",date:"2026-10-01",studentId:"STU-001",type:"Star of the Week",value:"Kindness",staffId:"STF-002",description:"Helped new peer settle without being asked. Genuine empathy throughout the week.",parentNotified:true},{id:"REC-002",date:"2026-05-05",studentId:"STU-004",type:"Merit Points",value:"Responsibility",staffId:"STF-002",description:"Completed classroom monitor duties every day without reminders.",parentNotified:false},{id:"REC-003",date:"2026-05-08",studentId:"STU-006",type:"Principal\'s Commendation",value:"Integrity",staffId:"STF-001",description:"Honestly reported a playground incident. Demonstrated courage and integrity.",parentNotified:true}];
+const SEED_SAFEGUARDING=[{id:"SG-001",date:"2026-09-15",studentId:"STU-003",type:"Physical Safeguarding – Behaviour",concern:"Level 4 physical aggression. Student struck peer. Class transfer previously without documented root cause or DSL notification.",action:"DSL notified same session. Safety plan within 24 hours. OSS initiated. BIP within 2 weeks.",dslNotified:true,externalReferral:false,status:"Active",reviewDate:"2026-09-30",notes:"Fortnightly review. Parent meetings scheduled."},{id:"SG-002",date:"2026-09-18",studentId:"",type:"Physical Environment",concern:"Low classroom windows without safety barriers across all 9 Y1-2 classrooms. Doors lockable from inside without hydraulic closers. Both High Risk under British early years safety standards.",action:"Written request to Facilities Manager and Principal 18 September 2026. High Risk classification. Escalated for resolution before 1 September 2026.",dslNotified:true,externalReferral:false,status:"Pending Resolution",reviewDate:"2026-12-31",notes:"Principal acknowledged. Awaiting facilities timeline."},{id:"SG-003",date:"2026-09-22",studentId:"STU-002",type:"Developmental / Medical",concern:"Behaviour patterns consistent with possible undiagnosed condition. Punitive responses previously applied without assessment.",action:"External referral with parent consent. BIP active. No punitive consequences until assessment complete.",dslNotified:true,externalReferral:true,status:"Active",reviewDate:"2026-11-01",notes:"Referral letter sent. Awaiting appointment."}];
+const SEED_DUTY=[{id:"DUT-001",zone:"Morning Arrival – Gate",time:"07:45–08:10",staffId:"STF-002",days:"Mon,Tue,Wed,Thu,Sun"},{id:"DUT-002",zone:"Morning Assembly",time:"08:10–08:30",staffId:"STF-001",days:"Mon,Tue,Wed,Thu,Sun"},{id:"DUT-003",zone:"Corridor – Upper Floor",time:"All transitions",staffId:"STF-003",days:"Mon,Tue,Wed,Thu,Sun"},{id:"DUT-004",zone:"Cafeteria – Break",time:"10:00–10:30",staffId:"STF-004",days:"Mon,Tue,Wed,Thu,Sun"},{id:"DUT-005",zone:"Playground – Break",time:"10:00–10:30",staffId:"STF-002",days:"Mon,Tue,Wed,Thu,Sun"},{id:"DUT-006",zone:"Dismissal – Gate",time:"14:30–15:00",staffId:"STF-001",days:"Mon,Tue,Wed,Thu,Sun"}];
+
+let S={students:[],staff:[],incidents:[],attendance:[],bips:[],contacts:[],recognition:[],safeguarding:[],duty:[]};
+function loadData(){S.students=DB.get('bms_students')||SEED_STUDENTS;S.staff=DB.get('bms_staff')||SEED_STAFF;S.incidents=DB.get('bms_incidents')||SEED_INCIDENTS;S.attendance=DB.get('bms_attendance')||SEED_ATTENDANCE;S.bips=DB.get('bms_bips')||SEED_BIPS;S.contacts=DB.get('bms_contacts')||SEED_CONTACTS;S.recognition=DB.get('bms_recognition')||SEED_RECOGNITION;S.safeguarding=DB.get('bms_safeguarding')||SEED_SAFEGUARDING;S.duty=DB.get('bms_duty')||SEED_DUTY;}
+function save(k){DB.set('bms_'+k,S[k]);updateSidebar();}
+function updateSidebar(){const l4=S.incidents.filter(i=>i.severity==="Level 4 \u2013 Severe"&&i.status!=="Closed").length;document.getElementById('sb-counts').textContent=`${S.students.length} students \u00b7 ${S.incidents.length} incidents`;const w=document.getElementById('tb-warn');if(l4>0){w.style.display='inline-block';w.textContent=`\ud83d\udea8 ${l4} Level 4 Active`;}else w.style.display='none';}
+const STAGES=["Year 1","Year 2"],FORMS=["1A","1B","1C","2A","2B","2C"],PERIODS=["Morning Registration","Period 1","Period 2","Period 3","Period 4","Break","Lunch","Period 5","Period 6","Morning Assembly","Transition","After School"],LOCATIONS=["Classroom","Playground","Corridor","Bus","Cafeteria","Bathroom","Arrival","Dismissal","Assembly","ICT Room","Upper Floor","Other"],SEVERITIES=["Level 1 \u2013 Minor","Level 2 \u2013 Repeated","Level 3 \u2013 Significant","Level 4 \u2013 Severe"],STATUSES=["Open","Monitoring","Improving","Escalated","Closed"],INTERVENTIONS=["Restorative","Supportive","Preventive","Safeguarding","Pastoral","CICO","Punitive"],CMETHODS=["Phone Call","Email","In-Person Meeting","Written Note","Text Message","LMS Message","Voicemail Left","Unable to Reach"],EVIDENCE=["None","Written Statement","Witness Account","CCTV Referenced","Photographic","Digital Evidence","Medical Record"],CONSEQUENCES=["Verbal Warning","Redirection","Reflection Sheet","Seat Change","Calm Corner","Loss of Privilege","Break Detention","Parent Communication","Coordinator Referral","Counsellor Referral","In-School Suspension","Out-of-School Suspension","Restorative Conversation","Behaviour Contract","Safety Plan","BIP Initiated","BIP Reviewed","DSL Referral","Emergency Safeguarding Referral"],CATEGORIES=["Calling Out","Off Task","Minor Disruption","Repeated Disruption","Non-Compliance","Defiance","Refusal to Work","Late to Class","Technology Misuse","Inappropriate Language","Disrespect to Staff","Disrespect to Peers","Teasing","Peer Conflict","Bullying","Physical Aggression","Verbal Aggression","Threatening Others","Fighting","Harassment","Emotional Dysregulation","Social Isolation","Leaving Class Without Permission","Bus Misconduct","Unsafe Playground Behaviour","Property Damage","Stealing","Self-Harm Concern","Serious Safety Concern"],COC_CODES=["101","102","103","104","105","106","107","108","109","201","202","203","204","205","301","302","303","304","305"],REC_TYPES=["Star of the Day","Star of the Week","Merit Points","Class Dojo Award","Principal's Commendation","Certificate of Excellence","Positive Parent Contact","Perfect Attendance","Student Leadership Award","Friendship Ambassador"],CORE_VALUES=["Respect","Integrity","Responsibility","Resilience","Kindness","Inclusion","Safety","Accountability"],ATT_STATS=["Present","Late","Absent \u2013 Excused","Absent \u2013 Unexcused","OSS","ISS","Medical"],DUTY_ZONES=["Morning Arrival \u2013 Gate","Morning Assembly","Corridor \u2013 Upper Floor","Corridor \u2013 Ground Floor","Cafeteria \u2013 Break","Playground \u2013 Break","ICT Room Escort","Dismissal \u2013 Gate","Transition \u2013 Y1 Wing","Transition \u2013 Y2 Wing"],SG_TYPES=["Physical Safeguarding \u2013 Behaviour","Physical Environment","Developmental / Medical","Emotional Wellbeing","Neglect Concern","Peer Abuse","Disclosure","Online Safety","Nutritional Wellbeing","Other"],STAFF_ROLES=["Stage Coordinator","Class Teacher","School Counsellor","Designated Safeguarding Lead","Deputy Head","Principal","Teaching Assistant","PE Teacher","Administrator","Head of Year"];
+const SEV_MAP={"Level 1 \u2013 Minor":{bg:"#d4edda",color:"#1A4A2A",bar:"#28a745"},"Level 2 \u2013 Repeated":{bg:"#fff3cd",color:"#7A3A00",bar:"#ffc107"},"Level 3 \u2013 Significant":{bg:"#ffe5cc",color:"#7a3a00",bar:"#e67e22"},"Level 4 \u2013 Severe":{bg:"#fddede",color:"#8B1A1A",bar:"#dc3545"}};
+const STA_MAP={"Open":{bg:"#ffe5cc",color:"#7a3a00",dot:"#e67e22"},"Monitoring":{bg:"#fff3cd",color:"#7A3A00",dot:"#ffc107"},"Improving":{bg:"#d1ecf1",color:"#0c5460",dot:"#17a2b8"},"Escalated":{bg:"#fddede",color:"#8B1A1A",dot:"#dc3545"},"Closed":{bg:"#d4edda",color:"#1A4A2A",dot:"#28a745"}};
+const $=id=>document.getElementById(id);
+const mk=(t,c,h)=>{const e=document.createElement(t);if(c)e.className=c;if(h)e.innerHTML=h;return e;};
+const E=h=>{const d=document.createElement('div');d.innerHTML=h;return d.firstChild;};
+const stuName=id=>S.students.find(s=>s.id===id)?.name||id||'\u2014';
+const sfName=id=>S.staff.find(s=>s.id===id)?.name||id||'\u2014';
+const nextId=(arr,pre)=>{const n=arr.map(x=>parseInt(x.id.replace(pre+'-',''))||0);return `${pre}-${String(Math.max(0,...n)+1).padStart(3,'0')}`;};
+function badge(label,map){const s=map?.[label]||{bg:'#e9ecef',color:'#495057'};return E(`<span class="badge" style="background:${s.bg};color:${s.color}">${label||'\u2014'}</span>`);}
+function toast(msg){const t=E(`<div class="toast">\u2713 ${msg}</div>`);$('toast-root').appendChild(t);setTimeout(()=>t.remove(),2600);}
+function openModal(content,size='narrow'){const ov=E('<div class="modal-overlay"></div>');const box=mk('div',`modal-box ${size}`);box.appendChild(content);ov.appendChild(box);ov.addEventListener('click',e=>{if(e.target===ov)ov.remove();});$('modal-root').appendChild(ov);return ov;}
+function sel(opts,val,ph){const s=document.createElement('select');s.innerHTML=`<option value="">${ph||'Select\u2026'}</option>`+opts.map(o=>`<option value="${o}"${o===val?' selected':''}>${o}</option>`).join('');return s;}
+function inp(type,val,ph){const i=document.createElement('input');i.type=type;i.value=val||'';if(ph)i.placeholder=ph;return i;}
+function ta(val,rows=3,ph){const t=document.createElement('textarea');t.rows=rows;t.value=val||'';if(ph)t.placeholder=ph;return t;}
+function field(label,input,req,full){const d=mk('div','field'+(full?' gf':''));d.innerHTML=`<label class="field-label">${label}${req?'<span class="freq">*</span>':''}</label>`;d.appendChild(input);return d;}
+function fsec(title,bg){return E(`<div class="fsec gf" style="background:${bg}">${title}</div>`);}
+function iBox(label,val){const d=mk('div','info-box');d.innerHTML=`<div class="info-lbl">${label}</div><div class="info-val">${val||'\u2014'}</div>`;return d;}
+const PAGE_META={dashboard:'\ud83d\udcca Dashboard',students:'\ud83d\udc64 Students',attendance:'\ud83d\udcc5 Attendance',bip:'\ud83d\udccc BIP / Support Plans',incidents:'\u26a0\ufe0f Incident Log',conduct:'\ud83d\udccb Conduct Framework',restorative:'\ud83e\udd1d Restorative Practice',contacts:'\ud83d\udcde Parent Log',recognition:'\u2b50 Recognition',staff:'\ud83d\udc68\u200d\ud83c\udfeb Staff',duty:'\ud83d\udee1\ufe0f Duty Rota',safeguarding:'\ud83d\udd12 Safeguarding'};
+function nav(page){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.sb-btn').forEach(b=>b.classList.remove('active'));$(`page-${page}`).classList.add('active');document.querySelectorAll('.sb-btn').forEach(b=>{if(b.textContent.trim().replace(/^.\s/,'')===PAGE_META[page].replace(/^.\s/,''))b.classList.add('active');});$('tb-title').textContent=PAGE_META[page];({dashboard:renderDashboard,students:renderStudents,attendance:renderAttendance,bip:renderBIP,incidents:renderIncidents,conduct:renderConduct,restorative:renderRestorative,contacts:renderContacts,recognition:renderRecognition,staff:renderStaff,duty:renderDuty,safeguarding:renderSafeguarding})[page]?.();}
+
+function renderDashboard(){
+  const pg=$('page-dashboard');pg.innerHTML='';
+  const l4=S.incidents.filter(i=>i.severity==="Level 4 \u2013 Severe"&&i.status!=="Closed");
+  const openSG=S.safeguarding.filter(s=>s.status==="Active"||s.status==="Pending Resolution");
+  const activeBIPs=S.bips.filter(b=>b.status==="Active");
+  const week=S.incidents.filter(i=>(new Date()-new Date(i.date))<7*86400000);
+  const mis34=S.incidents.filter(i=>(i.severity==="Level 3 \u2013 Significant"||i.severity==="Level 4 \u2013 Severe")&&i.parentContacted!=="Yes");
+  if(l4.length)pg.appendChild(E(`<div class="alert alert-red"><div class="alert-icon">\ud83d\udea8</div><div><div class="al-t">${l4.length} Active Level 4 Incident(s) \u2014 Immediate DSL Escalation Required</div><div class="al-s">BMS CoC Level 4: Principal and DSL notified within the same session. Safety plan within 24 hours. BIP within 2 weeks.</div></div></div>`));
+  if(openSG.length)pg.appendChild(E(`<div class="alert alert-amber"><div class="alert-icon">\ud83d\udd12</div><div><div class="al-t">${openSG.length} Active Safeguarding Concern(s)</div><div class="al-s">DSL must be informed. Physical safety items resolved before 1 September 2026.</div></div></div>`));
+  if(mis34.length)pg.appendChild(E(`<div class="alert alert-red"><div class="alert-icon">\ud83d\udcde</div><div><div class="al-t">${mis34.length} Level 3\u20134 Incident(s) Without Documented Parent Contact</div><div class="al-s">BMS CoC: Same-day contact Level 3; within-session contact Level 4.</div></div></div>`));
+  const sg=mk('div','stats-grid');
+  [['Total Students',S.students.length,'\ud83d\udc64','#2E5FA3',''],['Active BIPs',activeBIPs.length,'\ud83d\udccc','#8B1A1A',`${activeBIPs.filter(b=>b.reviewDate&&new Date(b.reviewDate)<new Date()).length} due review`],['Total Incidents',S.incidents.length,'\u26a0\ufe0f','#7A3A00',`${week.length} this week`],['Level 4 Active',l4.length,'\ud83d\udea8','#dc3545','Immediate action'],['Open Safeguarding',openSG.length,'\ud83d\udd12','#17768C',''],['Recognition Awards',S.recognition.length,'\u2b50','#1A4A2A','']].forEach(([lbl,val,icon,col,sub])=>{sg.appendChild(E(`<div class="stat-card" style="border-color:${col}"><div class="stat-icon" style="background:${col}22">${icon}</div><div><div class="stat-val">${val}</div><div class="stat-lbl">${lbl}</div>${sub?`<div class="stat-sub">${sub}</div>`:''}</div></div>`));});
+  pg.appendChild(sg);
+  const row=mk('div','flex g20 mb18 wrap');
+  const sc=mk('div','card');sc.style.flex='1';sc.innerHTML=`<div class="sec-hdr"><h2>Incidents by Severity</h2></div>`;
+  const total=S.incidents.length||1;
+  SEVERITIES.forEach(sv=>{const c=S.incidents.filter(i=>i.severity===sv).length;const pct=Math.round(c/total*100);const st=SEV_MAP[sv]||{};sc.insertAdjacentHTML('beforeend',`<div style="margin-bottom:10px"><div class="flex jb" style="margin-bottom:3px"><span style="font-size:11.5px;font-weight:700;color:${st.color}">${sv}</span><span style="font-size:11.5px;font-weight:900">${c}</span></div><div class="prog-wrap"><div class="prog-bar" style="width:${pct}%;background:${st.bar}"></div></div></div>`);});
+  row.appendChild(sc);
+  const cc=mk('div','card');cc.style.flex='1';cc.innerHTML=`<div class="sec-hdr"><h2>CoC Compliance Indicators</h2></div>`;
+  const l4NoDsl=S.incidents.filter(i=>i.severity==="Level 4 \u2013 Severe"&&!i.dslNotified).length===0;
+  [['Level 4 \u2192 DSL notified',l4NoDsl],['Active BIPs for critical cases',l4.length===0||activeBIPs.length>0],['Parent log maintained',S.contacts.length>0],['Safeguarding log active',S.safeguarding.length>0],['Duty rota published',S.duty.length>0],['Recognition system active',S.recognition.length>0]].forEach(([label,ok])=>{cc.insertAdjacentHTML('beforeend',`<div class="flex ai g8" style="padding:6px 0;border-bottom:1px solid #f5f6fa"><span style="font-size:15px">${ok?'\u2705':'\u274c'}</span><span style="font-size:12px;color:${ok?'#1A4A2A':'#8B1A1A'};font-weight:600">${label}</span></div>`);});
+  row.appendChild(cc);pg.appendChild(row);
+  const row2=mk('div','flex g20 wrap');
+  const ri=mk('div','card');ri.style.flex='1';ri.innerHTML=`<div class="sec-hdr"><h2>Recent Incidents</h2><button class="btn btn-ghost btn-sm" onclick="nav('incidents')">View All</button></div>`;
+  [...S.incidents].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).forEach(inc=>{const r=E(`<div class="flex ai g10" style="padding:7px 0;border-bottom:1px solid #f5f6fa"></div>`);r.innerHTML=`<div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:var(--navy);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${inc.id} \u00b7 ${stuName(inc.studentId)}</div><div style="font-size:10.5px;color:#6c757d">${inc.date} \u00b7 ${inc.category}</div></div>`;r.appendChild(badge(inc.severity,SEV_MAP));ri.appendChild(r);});
+  if(!S.incidents.length)ri.insertAdjacentHTML('beforeend',`<p style="color:#adb5bd;font-size:12.5px">No incidents logged.</p>`);
+  row2.appendChild(ri);
+  const rr=mk('div','card');rr.style.flex='1';rr.innerHTML=`<div class="sec-hdr"><h2>Recent Recognition</h2><button class="btn btn-ghost btn-sm" onclick="nav('recognition')">View All</button></div>`;
+  [...S.recognition].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5).forEach(r=>{rr.insertAdjacentHTML('beforeend',`<div class="flex ai g8" style="padding:6px 0;border-bottom:1px solid #f5f6fa"><span>\u2b50</span><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:var(--navy)">${stuName(r.studentId)}</div><div style="font-size:10.5px;color:#6c757d">${r.type} \u00b7 ${r.value}</div></div></div>`);});
+  if(!S.recognition.length)rr.insertAdjacentHTML('beforeend',`<p style="color:#adb5bd;font-size:12.5px">No awards yet.</p>`);
+  row2.appendChild(rr);pg.appendChild(row2);
+}
+
+let stuQ='';
+function renderStudents(){
+  const pg=$('page-students');pg.innerHTML='';
+  const hdr=E(`<div class="sec-hdr mb14"><h2>Student Register (${S.students.length})</h2><button class="btn btn-blue">+ Add Student</button></div>`);
+  hdr.querySelector('button').onclick=()=>studentModal(null);pg.appendChild(hdr);
+  const sc=mk('div','card mb14');const si=inp('text',stuQ,'Search by name, ID or form\u2026');si.style.margin='0';si.oninput=e=>{stuQ=e.target.value;renderStudents();};sc.appendChild(si);pg.appendChild(sc);
+  const filt=S.students.filter(s=>s.name.toLowerCase().includes(stuQ.toLowerCase())||s.id.toLowerCase().includes(stuQ.toLowerCase())||s.form.toLowerCase().includes(stuQ.toLowerCase()));
+  const tc=mk('div','card');const tw=mk('div','table-wrap');const t=document.createElement('table');
+  t.innerHTML=`<thead><tr><th>ID</th><th>Name</th><th>Stage</th><th>Form</th><th>Guardian</th><th>BIP</th><th>Counsellor</th><th>Incidents</th><th>Actions</th></tr></thead>`;
+  const tb=document.createElement('tbody');if(!filt.length)tb.innerHTML=`<tr><td colspan="9" class="empty-row">No students found.</td></tr>`;
+  filt.forEach(s=>{const inc=S.incidents.filter(i=>i.studentId===s.id).length;const ic=inc>2?'#fddede':inc>0?'#fff3cd':'#f8f9fa';const itc=inc>2?'#8B1A1A':inc>0?'#7A3A00':'#adb5bd';const tr=document.createElement('tr');tr.innerHTML=`<td style="font-size:10.5px;font-weight:600;color:#6c757d">${s.id}</td><td style="font-weight:700;color:var(--navy)">${s.name}</td><td>${s.stage}</td><td>${s.form}</td><td style="font-size:11.5px">${s.guardian||'\u2014'}</td><td>${s.bip?`<span class="badge b-l4">Active</span>`:`<span style="color:#adb5bd;font-size:11px">None</span>`}</td><td>${s.counsellorRef?`<span class="badge" style="background:#d1ecf1;color:#17768C">Referred</span>`:`<span style="color:#adb5bd;font-size:11px">\u2014</span>`}</td><td><span class="badge" style="background:${ic};color:${itc}">${inc}</span></td><td></td>`;const vb=E(`<button class="btn btn-ghost btn-xs" style="margin-right:4px">View</button>`);vb.onclick=()=>studentView(s);const eb=E(`<button class="btn btn-secondary btn-xs">Edit</button>`);eb.onclick=()=>studentModal(s);tr.cells[8].appendChild(vb);tr.cells[8].appendChild(eb);tb.appendChild(tr);});
+  t.appendChild(tb);tw.appendChild(t);tc.appendChild(tw);pg.appendChild(tc);
+}
+function studentModal(stu){
+  const isEdit=!!stu;const d=stu?{...stu}:{id:'',name:'',stage:'',form:'',dob:'',gender:'',guardian:'',phone:'',email:'',bip:false,counsellorRef:false,medicalNote:'',notes:''};
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>${isEdit?'Edit':'Add'} Student</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');const g=mk('div','g2');g.style.gap='12px';
+  const nameI=inp('text',d.name,'Full legal name');const stageS=sel(STAGES,d.stage,'Stage');const formS=sel(FORMS,d.form,'Form');const dobI=inp('date',d.dob);const genS=sel(['Male','Female'],d.gender,'Gender');const guarI=inp('text',d.guardian,'Guardian name');const phoneI=inp('tel',d.phone,'Phone');const emailI=inp('email',d.email,'Email');const medI=inp('text',d.medicalNote,'Medical/developmental notes');const notesT=ta(d.notes,2,'Pastoral notes\u2026');
+  const bipCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:d.bip});
+  const couCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:d.counsellorRef});
+  [fsec('Student Information','var(--navy)'),field('Full Name',nameI,true),field('Date of Birth',dobI),field('Stage',stageS,true),field('Form',formS,true),field('Gender',genS),fsec('Guardian Information','var(--blue)'),field('Guardian Name',guarI),field('Phone',phoneI),field('Email',emailI,false,true),fsec('Pastoral & Wellbeing','var(--teal)'),field('Medical/Developmental Notes',medI,false,true),field('Pastoral Notes',notesT,false,true),E(`<div class="gf flex g20 wrap"><label class="chk">${bipCb.outerHTML} Active BIP</label><label class="chk">${couCb.outerHTML} Counsellor Referral Active</label></div>`)].forEach(f=>g.appendChild(f));
+  body.appendChild(g);const bipCheck=g.querySelectorAll('input[type=checkbox]')[0];const couCheck=g.querySelectorAll('input[type=checkbox]')[1];
+  const foot=E(`<div class="flex jb" style="margin-top:18px"></div>`);
+  if(isEdit){const db=E(`<button class="btn btn-danger">Delete</button>`);db.onclick=()=>{S.students=S.students.filter(x=>x.id!==d.id);save('students');ov.remove();toast('Student removed');renderStudents();};foot.appendChild(db);}
+  const rr=E(`<div class="flex g10"></div>`);const cb=E(`<button class="btn btn-ghost">Cancel</button>`);cb.onclick=()=>ov.remove();
+  const sb=E(`<button class="btn btn-primary">${isEdit?'Save Changes':'Add Student'}</button>`);
+  sb.onclick=()=>{const rec={...d,name:nameI.value.trim(),stage:stageS.value,form:formS.value,dob:dobI.value,gender:genS.value,guardian:guarI.value.trim(),phone:phoneI.value.trim(),email:emailI.value.trim(),medicalNote:medI.value.trim(),notes:notesT.value.trim(),bip:bipCheck.checked,counsellorRef:couCheck.checked};if(!rec.name||!rec.stage){alert('Name and stage required.');return;}if(isEdit)S.students=S.students.map(x=>x.id===rec.id?rec:x);else{rec.id=nextId(S.students,'STU');S.students.push(rec);}save('students');ov.remove();toast(isEdit?'Student updated':'Student added');renderStudents();};
+  rr.appendChild(cb);rr.appendChild(sb);foot.appendChild(rr);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'narrow');
+}
+function studentView(s){
+  const inc=S.incidents.filter(i=>i.studentId===s.id);const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>Student Profile \u2014 ${s.name}</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');
+  if(s.bip)body.appendChild(E(`<div class="bip-ban"><div class="bt">Active BIP / Support Plan</div><div class="bs">All staff must follow the BIP. Contact Stage Coordinator before applying any consequence.</div></div>`));
+  if(s.counsellorRef)body.appendChild(E(`<div class="alert alert-amber" style="margin-bottom:12px"><div class="alert-icon">\ud83e\udde0</div><div><div class="al-t">Counsellor Referral Active</div><div class="al-s">Contact counsellor before major consequence or intervention change.</div></div></div>`));
+  if(s.medicalNote)body.appendChild(E(`<div class="alert alert-amber" style="margin-bottom:12px"><div class="alert-icon">\u2695\ufe0f</div><div><div class="al-t">Medical / Developmental Note</div><div class="al-s">${s.medicalNote}</div></div></div>`));
+  const g=mk('div','g2 mb18');g.style.gap='9px';[['ID',s.id],['Stage',s.stage],['Form',s.form],['DOB',s.dob||'\u2014'],['Gender',s.gender||'\u2014'],['Guardian',s.guardian||'\u2014'],['Phone',s.phone||'\u2014'],['BIP',s.bip?'Active':'None'],['Counsellor',s.counsellorRef?'Referred':'No']].forEach(([l,v])=>g.appendChild(iBox(l,v)));body.appendChild(g);
+  if(s.notes)body.appendChild(E(`<div style="background:#f8f9fa;padding:10px 14px;border-radius:8px;font-size:12.5px;margin-bottom:14px"><strong>Pastoral Notes:</strong> ${s.notes}</div>`));
+  body.appendChild(E(`<h4 style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:10px">Incident History (${inc.length})</h4>`));
+  if(!inc.length){body.appendChild(E(`<p style="color:#adb5bd;font-size:12.5px;margin-bottom:14px">No incidents recorded.</p>`));}
+  else{const tw=mk('div','table-wrap mb18');const t=document.createElement('table');t.innerHTML=`<thead><tr><th>ID</th><th>Date</th><th>Category</th><th>Severity</th><th>Status</th></tr></thead>`;const tb=document.createElement('tbody');inc.forEach(i=>{const tr=document.createElement('tr');tr.innerHTML=`<td style="font-size:10.5px;font-weight:600;color:#6c757d">${i.id}</td><td style="font-size:11.5px">${i.date}</td><td style="font-size:11.5px">${i.category}</td><td></td><td></td>`;tr.cells[3].appendChild(badge(i.severity,SEV_MAP));tr.cells[4].appendChild(badge(i.status,STA_MAP));tb.appendChild(tr);});t.appendChild(tb);tw.appendChild(t);body.appendChild(tw);}
+  const foot=E(`<div class="flex g10 jb" style="margin-top:16px"></div>`);const eb=E(`<button class="btn btn-secondary">Edit Profile</button>`);eb.onclick=()=>{ov.remove();studentModal(s);};const xb=E(`<button class="btn btn-ghost">Close</button>`);xb.onclick=()=>ov.remove();foot.appendChild(eb);foot.appendChild(xb);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'wide');
+}
+function renderAttendance(){
+  const pg=$('page-attendance');pg.innerHTML='';
+  const hdr=E(`<div class="sec-hdr mb14"><h2>Attendance Log</h2><button class="btn btn-blue">+ Add Entry</button></div>`);
+  hdr.querySelector('button').onclick=()=>attModal(null);pg.appendChild(hdr);
+  const absent=S.attendance.filter(a=>a.status.startsWith('Absent')||a.status==='OSS');const late=S.attendance.filter(a=>a.status==='Late');
+  const sg=mk('div','stats-grid mb18');[['Total Entries',S.attendance.length,'\ud83d\udcc5','var(--blue)'],['Absent / OSS',absent.length,'\u274c','#dc3545'],['Late',late.length,'\u23f0','#e67e22']].forEach(([l,v,i,c])=>{sg.appendChild(E(`<div class="stat-card" style="border-color:${c}"><div class="stat-icon" style="background:${c}22">${i}</div><div><div class="stat-val">${v}</div><div class="stat-lbl">${l}</div></div></div>`));});pg.appendChild(sg);
+  const tc=mk('div','card');const tw=mk('div','table-wrap');const t=document.createElement('table');t.innerHTML=`<thead><tr><th>ID</th><th>Date</th><th>Student</th><th>Status</th><th>Note</th><th>Actions</th></tr></thead>`;
+  const tb=document.createElement('tbody');if(!S.attendance.length)tb.innerHTML=`<tr><td colspan="6" class="empty-row">No entries.</td></tr>`;
+  [...S.attendance].sort((a,b)=>b.date.localeCompare(a.date)).forEach(a=>{const bg=a.status==='Present'?'#d4edda':a.status==='Late'?'#fff3cd':a.status.startsWith('Absent')||a.status==='OSS'?'#fddede':'#ffe5cc';const col=a.status==='Present'?'#1A4A2A':a.status==='Late'?'#7A3A00':'#8B1A1A';const tr=document.createElement('tr');tr.innerHTML=`<td style="font-size:10.5px;font-weight:600;color:#6c757d">${a.id}</td><td style="font-size:11.5px">${a.date}</td><td style="font-weight:700;color:var(--navy)">${stuName(a.studentId)}</td><td><span class="badge" style="background:${bg};color:${col}">${a.status}</span></td><td style="font-size:11.5px;color:#6c757d">${a.note||'\u2014'}</td><td></td>`;const eb=E(`<button class="btn btn-ghost btn-xs">Edit</button>`);eb.onclick=()=>attModal(a);tr.cells[5].appendChild(eb);tb.appendChild(tr);});
+  t.appendChild(tb);tw.appendChild(t);tc.appendChild(tw);pg.appendChild(tc);
+}
+function attModal(att){
+  const isEdit=!!att;const d=att?{...att}:{id:'',studentId:'',date:new Date().toISOString().split('T')[0],status:'',note:''};
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>${isEdit?'Edit':'Add'} Attendance Entry</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');const g=mk('div','g2');g.style.gap='12px';
+  const stuS=document.createElement('select');stuS.innerHTML=`<option value="">Select student\u2026</option>`+S.students.map(s=>`<option value="${s.id}"${s.id===d.studentId?' selected':''}>${s.name}</option>`).join('');
+  const dateI=inp('date',d.date);const statS=sel(ATT_STATS,d.status,'Status');const noteT=ta(d.note,2,'Note\u2026');
+  [field('Student',stuS,true),field('Date',dateI,true),field('Status',statS,true),field('Note',noteT,false,true)].forEach(f=>g.appendChild(f));body.appendChild(g);
+  const foot=E(`<div class="flex jb" style="margin-top:16px"></div>`);
+  if(isEdit){const db=E(`<button class="btn btn-danger">Delete</button>`);db.onclick=()=>{S.attendance=S.attendance.filter(x=>x.id!==d.id);save('attendance');ov.remove();toast('Removed');renderAttendance();};foot.appendChild(db);}
+  const rr=E(`<div class="flex g10"></div>`);const cb=E(`<button class="btn btn-ghost">Cancel</button>`);cb.onclick=()=>ov.remove();
+  const sb=E(`<button class="btn btn-primary">${isEdit?'Save':'Add'}</button>`);
+  sb.onclick=()=>{const rec={...d,studentId:stuS.value,date:dateI.value,status:statS.value,note:noteT.value};if(!rec.studentId||!rec.status){alert('Student and status required.');return;}if(isEdit)S.attendance=S.attendance.map(x=>x.id===rec.id?rec:x);else{rec.id=nextId(S.attendance,'ATT');S.attendance.push(rec);}save('attendance');ov.remove();toast(isEdit?'Updated':'Entry added');renderAttendance();};
+  rr.appendChild(cb);rr.appendChild(sb);foot.appendChild(rr);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'narrow');
+}
+
+function renderBIP(){
+  const pg=$('page-bip');pg.innerHTML='';
+  const hdr=E(`<div class="sec-hdr mb14"><h2>BIP / Support Plans (${S.bips.length})</h2><button class="btn btn-blue">+ New BIP</button></div>`);
+  hdr.querySelector('button').onclick=()=>bipModal(null);pg.appendChild(hdr);
+  const overdue=S.bips.filter(b=>b.status==='Active'&&b.reviewDate&&new Date(b.reviewDate)<new Date());
+  if(overdue.length)pg.appendChild(E(`<div class="alert alert-red"><div class="alert-icon">\ud83d\udccc</div><div><div class="al-t">${overdue.length} BIP(s) Overdue for Review</div><div class="al-s">BMS CoC requires BIPs reviewed on schedule. Overdue reviews are a compliance gap.</div></div></div>`));
+  const tc=mk('div','card');const tw=mk('div','table-wrap');const t=document.createElement('table');
+  t.innerHTML=`<thead><tr><th>ID</th><th>Student</th><th>Behaviour Focus</th><th>Status</th><th>Review Date</th><th>Parent Signed</th><th>Actions</th></tr></thead>`;
+  const tb=document.createElement('tbody');if(!S.bips.length)tb.innerHTML=`<tr><td colspan="7" class="empty-row">No BIPs on file.</td></tr>`;
+  S.bips.forEach(b=>{const ov2=b.reviewDate&&new Date(b.reviewDate)<new Date()&&b.status==='Active';const tr=document.createElement('tr');tr.innerHTML=`<td style="font-size:10.5px;font-weight:600;color:#6c757d">${b.id}</td><td style="font-weight:700;color:var(--navy)">${stuName(b.studentId)}</td><td style="font-size:11.5px;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${b.behaviourFocus}</td><td><span class="badge" style="background:${b.status==='Active'?'#d4edda':'#e9ecef'};color:${b.status==='Active'?'#1A4A2A':'#495057'}">${b.status}</span></td><td style="font-size:11.5px;color:${ov2?'#dc3545':'#6c757d'};font-weight:${ov2?'700':'400'}">${b.reviewDate||'\u2014'}${ov2?' \u26a0\ufe0f':''}</td><td>${b.parentSigned?`<span style="color:#28a745;font-size:15px">\u2713</span>`:`<span style="color:#dc3545;font-size:15px">\u2717</span>`}</td><td></td>`;const vb=E(`<button class="btn btn-ghost btn-xs" style="margin-right:4px">View</button>`);vb.onclick=()=>bipView(b);const eb=E(`<button class="btn btn-secondary btn-xs">Edit</button>`);eb.onclick=()=>bipModal(b);tr.cells[6].appendChild(vb);tr.cells[6].appendChild(eb);tb.appendChild(tr);});
+  t.appendChild(tb);tw.appendChild(t);tc.appendChild(tw);pg.appendChild(tc);
+}
+function bipModal(bip){
+  const isEdit=!!bip;const d=bip?{...bip}:{id:'',studentId:'',created:new Date().toISOString().split('T')[0],reviewDate:'',status:'Active',behaviourFocus:'',triggers:'',tier1:'',tier2:'',tier3:'',responsibleStaff:'',parentSigned:false,studentSigned:false,notes:''};
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>${isEdit?'Edit':'New'} BIP</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');const g=mk('div','g2');g.style.gap='12px';
+  const stuS=document.createElement('select');stuS.innerHTML=`<option value="">Select student\u2026</option>`+S.students.map(s=>`<option value="${s.id}"${s.id===d.studentId?' selected':''}>${s.name}</option>`).join('');
+  const focT=ta(d.behaviourFocus,2,'Behaviour(s) being addressed\u2026');const trigT=ta(d.triggers,2,'Triggers and antecedents\u2026');const t1T=ta(d.tier1,3,'Tier 1 \u2013 Universal in-class strategies\u2026');const t2T=ta(d.tier2,3,'Tier 2 \u2013 Targeted support\u2026');const t3T=ta(d.tier3,3,'Tier 3 \u2013 Intensive support\u2026');const staffI=inp('text',d.responsibleStaff,'Staff IDs comma-separated');const creD=inp('date',d.created);const revD=inp('date',d.reviewDate);const staS=sel(['Active','Completed','Suspended'],d.status,'Status');const notT=ta(d.notes,2,'Notes\u2026');
+  const parCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:d.parentSigned});const stuCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:d.studentSigned});
+  [fsec('Overview','var(--navy)'),field('Student',stuS,true),field('Created',creD,true),field('Review Date',revD,true),field('Status',staS,true),fsec('Behaviour Focus','var(--red)'),field('Behaviour Focus',focT,true,true),field('Triggers',trigT,false,true),fsec('Tiered Strategies','var(--blue)'),field('Tier 1 \u2013 Universal',t1T,false,true),field('Tier 2 \u2013 Targeted',t2T,false,true),field('Tier 3 \u2013 Intensive',t3T,false,true),fsec('Sign-off','var(--teal)'),field('Responsible Staff',staffI),field('Notes',notT,false,true),E(`<div class="gf flex g20"><label class="chk">${parCb.outerHTML} Parent Signed</label><label class="chk">${stuCb.outerHTML} Student Signed</label></div>`)].forEach(f=>g.appendChild(f));
+  body.appendChild(g);const parCheck=g.querySelectorAll('input[type=checkbox]')[0];const stuCheck=g.querySelectorAll('input[type=checkbox]')[1];
+  const foot=E(`<div class="flex jb" style="margin-top:14px"></div>`);
+  if(isEdit){const db=E(`<button class="btn btn-danger">Delete</button>`);db.onclick=()=>{S.bips=S.bips.filter(x=>x.id!==d.id);save('bips');ov.remove();toast('BIP removed');renderBIP();};foot.appendChild(db);}
+  const rr=E(`<div class="flex g10"></div>`);const cb=E(`<button class="btn btn-ghost">Cancel</button>`);cb.onclick=()=>ov.remove();
+  const sb=E(`<button class="btn btn-primary">${isEdit?'Save':'Create BIP'}</button>`);
+  sb.onclick=()=>{const rec={...d,studentId:stuS.value,behaviourFocus:focT.value,triggers:trigT.value,tier1:t1T.value,tier2:t2T.value,tier3:t3T.value,responsibleStaff:staffI.value,created:creD.value,reviewDate:revD.value,status:staS.value,notes:notT.value,parentSigned:parCheck.checked,studentSigned:stuCheck.checked};if(!rec.studentId||!rec.behaviourFocus){alert('Student and behaviour focus required.');return;}if(isEdit)S.bips=S.bips.map(x=>x.id===rec.id?rec:x);else{rec.id=nextId(S.bips,'BIP');S.bips.push(rec);}save('bips');ov.remove();toast(isEdit?'BIP updated':'BIP created');renderBIP();};
+  rr.appendChild(cb);rr.appendChild(sb);foot.appendChild(rr);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'wide');
+}
+function bipView(b){
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>BIP \u2014 ${stuName(b.studentId)}</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');body.appendChild(E(`<div class="bip-ban"><div class="bt">${b.behaviourFocus}</div><div class="bs">Created: ${b.created} \u00b7 Review: ${b.reviewDate||'Not set'} \u00b7 ${b.status}</div></div>`));
+  const g=mk('div','g2 mb18');g.style.gap='9px';[['Student',stuName(b.studentId)],['Status',b.status],['Created',b.created],['Review',b.reviewDate||'\u2014'],['Parent Signed',b.parentSigned?'Yes \u2713':'No \u2717'],['Student Signed',b.studentSigned?'Yes \u2713':'No \u2717']].forEach(([l,v])=>g.appendChild(iBox(l,v)));body.appendChild(g);
+  [['Triggers',b.triggers],['Tier 1',b.tier1],['Tier 2',b.tier2],['Tier 3',b.tier3],['Notes',b.notes]].forEach(([l,v])=>{if(v)body.appendChild(E(`<div style="margin-bottom:11px"><div style="font-size:10px;font-weight:700;color:#6c757d;text-transform:uppercase;margin-bottom:4px">${l}</div><div style="background:#f8f9fa;padding:9px 13px;border-radius:8px;font-size:12.5px;line-height:1.6">${v}</div></div>`));});
+  const foot=E(`<div class="flex g10 jb" style="margin-top:14px"></div>`);const eb=E(`<button class="btn btn-secondary">Edit BIP</button>`);eb.onclick=()=>{ov.remove();bipModal(b);};const xb=E(`<button class="btn btn-ghost">Close</button>`);xb.onclick=()=>ov.remove();foot.appendChild(eb);foot.appendChild(xb);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'wide');
+}
+
+let incQ='',incSev='',incSta='';
+function renderIncidents(){
+  const pg=$('page-incidents');pg.innerHTML='';
+  const hdr=E(`<div class="sec-hdr mb14"><h2>Incident Log (${S.incidents.length})</h2><button class="btn btn-blue">+ Log Incident</button></div>`);
+  hdr.querySelector('button').onclick=()=>incModal(null);pg.appendChild(hdr);
+  const noDsl=S.incidents.filter(i=>i.severity==="Level 4 \u2013 Severe"&&!i.dslNotified);
+  if(noDsl.length)pg.appendChild(E(`<div class="sg-ban"><div class="sg-i">\ud83d\udea8</div><div class="sg-t">${noDsl.length} Level 4 incident(s) without documented DSL notification. BMS CoC: same-session DSL escalation required.</div></div>`));
+  const fc=mk('div','card mb14');const fb=mk('div','flex g10 wrap ai');
+  const si=inp('text',incQ,'Search\u2026');si.style.flex='2';si.style.margin='0';si.oninput=e=>{incQ=e.target.value;renderIncidents();};
+  const ss=sel([''].concat(SEVERITIES),incSev,'All Severities');ss.style.flex='1';ss.style.margin='0';ss.onchange=e=>{incSev=e.target.value;renderIncidents();};
+  const st=sel([''].concat(STATUSES),incSta,'All Statuses');st.style.flex='1';st.style.margin='0';st.onchange=e=>{incSta=e.target.value;renderIncidents();};
+  [si,ss,st].forEach(x=>fb.appendChild(x));
+  if(incQ||incSev||incSta){const cb=E(`<button class="btn btn-ghost btn-sm">Clear</button>`);cb.onclick=()=>{incQ='';incSev='';incSta='';renderIncidents();};fb.appendChild(cb);}
+  fc.appendChild(fb);pg.appendChild(fc);
+  const sq=incQ.toLowerCase();
+  const filt=S.incidents.filter(i=>(!incSev||i.severity===incSev)&&(!incSta||i.status===incSta)&&(!sq||i.id.toLowerCase().includes(sq)||stuName(i.studentId).toLowerCase().includes(sq)||i.category.toLowerCase().includes(sq)));
+  const tc=mk('div','card');const tw=mk('div','table-wrap');const t=document.createElement('table');
+  t.innerHTML=`<thead><tr><th>ID</th><th>Date</th><th>Student</th><th>Category</th><th>CoC</th><th>Severity</th><th>DSL</th><th>Status</th><th>Parent</th><th>Actions</th></tr></thead>`;
+  const tb=document.createElement('tbody');if(!filt.length)tb.innerHTML=`<tr><td colspan="10" class="empty-row">No incidents found.</td></tr>`;
+  [...filt].sort((a,b)=>b.date.localeCompare(a.date)).forEach(inc=>{
+    const pc=inc.parentContacted;const pcI=pc==='Yes'?`<span style="color:#28a745">\u2713</span>`:pc==='Pending'?`<span style="color:#ffc107">\u23f3</span>`:`<span style="color:#dc3545">\u2717</span>`;
+    const dslI=inc.dslNotified?`<span style="color:#28a745">\u2713</span>`:(inc.severity==="Level 4 \u2013 Severe"?`<span style="color:#dc3545">\u2717</span>`:`<span style="color:#adb5bd;font-size:11px">\u2014</span>`);
+    const tr=document.createElement('tr');tr.innerHTML=`<td style="font-size:10px;font-weight:600;color:#6c757d">${inc.id}</td><td style="font-size:11.5px">${inc.date}</td><td style="font-weight:700;color:var(--navy);font-size:12px">${stuName(inc.studentId)}</td><td style="font-size:11.5px">${inc.category}</td><td><span class="badge b-blue">${inc.cocCode||'\u2014'}</span></td><td></td><td>${dslI}</td><td></td><td>${pcI}</td><td></td>`;
+    tr.cells[5].appendChild(badge(inc.severity,SEV_MAP));tr.cells[7].appendChild(badge(inc.status,STA_MAP));
+    const vb=E(`<button class="btn btn-ghost btn-xs" style="margin-right:4px">View</button>`);vb.onclick=()=>incView(inc);const eb=E(`<button class="btn btn-secondary btn-xs">Edit</button>`);eb.onclick=()=>incModal(inc);tr.cells[9].appendChild(vb);tr.cells[9].appendChild(eb);tb.appendChild(tr);
+  });
+  t.appendChild(tb);tw.appendChild(t);tc.appendChild(tw);pg.appendChild(tc);
+}
+function incModal(inc){
+  const isEdit=!!inc;const d=inc?{...inc}:{id:'',date:new Date().toISOString().split('T')[0],time:'',period:'',studentId:'',staffId:'',location:'',witness:'',category:'',severity:'',cocCode:'',trigger:'',description:'',action:'',intervention:'',consequence:'',evidence:'',repeat:false,priorCount:0,bipExists:false,dslNotified:false,safetyPlan:false,parentContacted:'No',parentName:'',contactMethod:'',contactDate:'',contactTime:'',parentResponse:'',counselorReferral:'No',coordinatorFollowup:'No',status:'Open',reviewDate:'',notes:''};
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>${isEdit?'Edit Incident':'Log New Incident'}</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');const g=mk('div','g2');g.style.gap='11px';
+  const dateI=inp('date',d.date);const timeI=inp('time',d.time);const perS=sel(PERIODS,d.period,'Period');const locS=sel(LOCATIONS,d.location,'Location');
+  const stuS=document.createElement('select');stuS.innerHTML=`<option value="">Select student\u2026</option>`+S.students.map(s=>`<option value="${s.id}"${s.id===d.studentId?' selected':''}>${s.name} (${s.id})</option>`).join('');
+  const sfS=document.createElement('select');sfS.innerHTML=`<option value="">Select staff\u2026</option>`+S.staff.map(s=>`<option value="${s.id}"${s.id===d.staffId?' selected':''}>${s.name}</option>`).join('');
+  const witI=inp('text',d.witness,'Witness name(s)');const catS=sel(CATEGORIES,d.category,'Category');const sevS=sel(SEVERITIES,d.severity,'Severity');const cocS=sel([''].concat(COC_CODES),d.cocCode,'CoC Code');const trigI=inp('text',d.trigger,'Antecedent / trigger');const evS=sel(EVIDENCE,d.evidence,'Evidence type');const descT=ta(d.description,3,'Describe exactly what happened\u2026');const actI=inp('text',d.action,'Immediate action taken');const intS=sel(INTERVENTIONS,d.intervention,'Intervention type');const conS=sel(CONSEQUENCES,d.consequence,'Consequence');const parN=inp('text',d.parentName,'Parent / guardian name');const parC=sel(['Yes','No','Pending'],d.parentContacted,'Contacted?');const parM=sel(CMETHODS,d.contactMethod,'Method');const parD=inp('date',d.contactDate);const parT=inp('time',d.contactTime);const parR=ta(d.parentResponse,2,'Parent response\u2026');const couS=sel(['Yes','No','Pending'],d.counselorReferral,'Counsellor referral?');const cooS=sel(['Yes','No','Pending'],d.coordinatorFollowup,'Coordinator follow-up?');const staS=sel(STATUSES,d.status,'Status');const revD=inp('date',d.reviewDate);const notT=ta(d.notes,2,'Notes\u2026');const priorI=inp('number',d.priorCount||0);priorI.min=0;
+  const repCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:!!d.repeat});const bipCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:!!d.bipExists});const dslCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:!!d.dslNotified});const spCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:!!d.safetyPlan});
+  const warn=E(`<div class="gf alert alert-red" style="display:${d.severity==="Level 4 \u2013 Severe"?'flex':'none'}"><div class="alert-icon">\ud83d\udea8</div><div><div class="al-t">Level 4 \u2013 DSL must be notified within the same session</div><div class="al-s">Safety plan within 24 hours. BIP within 2 weeks. Principal informed same session.</div></div></div>`);
+  sevS.onchange=()=>{warn.style.display=sevS.value==="Level 4 \u2013 Severe"?'flex':'none';};
+  [fsec('\ud83d\udcc5 Incident Details','var(--navy)'),field('Date',dateI,true),field('Time',timeI),field('Period',perS),field('Location',locS),
+   fsec('\ud83d\udc64 People Involved','#5B3FA6'),field('Student',stuS,true),field('Staff',sfS),field('Witness(es)',witI,false,true),
+   fsec('\u26a0\ufe0f Behaviour','var(--red)'),field('Category',catS,true),field('Severity',sevS,true),field('CoC Code',cocS),field('Trigger',trigI),field('Evidence',evS),field('Description',descT,true,true),warn,
+   E(`<div class="gf flex g20 wrap"><label class="chk">${repCb.outerHTML} Repeat</label><label class="chk">${bipCb.outerHTML} BIP Active</label><label class="chk">${dslCb.outerHTML} DSL Notified</label><label class="chk">${spCb.outerHTML} Safety Plan</label></div>`),field('Prior Incident Count',priorI),
+   fsec('\u2705 Response','var(--green)'),field('Immediate Action',actI),field('Intervention',intS),field('Consequence',conS),
+   fsec('\ud83d\udcde Parent Contact','var(--amber)'),field('Parent / Guardian',parN),field('Contacted?',parC),field('Method',parM),field('Date',parD),field('Time',parT),field('Parent Response',parR,false,true),
+   fsec('\ud83d\udccb Resolution','var(--navy)'),field('Counsellor Referral?',couS),field('Coordinator Follow-up?',cooS),field('Status',staS),field('Review Date',revD),field('Notes',notT,false,true)
+  ].forEach(f=>g.appendChild(f));
+  body.appendChild(g);
+  const repCheck=g.querySelectorAll('input[type=checkbox]')[0];const bipCheck=g.querySelectorAll('input[type=checkbox]')[1];const dslCheck=g.querySelectorAll('input[type=checkbox]')[2];const spCheck=g.querySelectorAll('input[type=checkbox]')[3];
+  function getVals(){return{...d,date:dateI.value,time:timeI.value,period:perS.value,location:locS.value,studentId:stuS.value,staffId:sfS.value,witness:witI.value,category:catS.value,severity:sevS.value,cocCode:cocS.value,trigger:trigI.value,evidence:evS.value,description:descT.value,repeat:repCheck.checked,bipExists:bipCheck.checked,dslNotified:dslCheck.checked,safetyPlan:spCheck.checked,priorCount:parseInt(priorI.value)||0,action:actI.value,intervention:intS.value,consequence:conS.value,parentName:parN.value,parentContacted:parC.value,contactMethod:parM.value,contactDate:parD.value,contactTime:parT.value,parentResponse:parR.value,counselorReferral:couS.value,coordinatorFollowup:cooS.value,status:staS.value,reviewDate:revD.value,notes:notT.value};}
+  const foot=E(`<div class="flex jb" style="margin-top:12px"></div>`);
+  if(isEdit){const db=E(`<button class="btn btn-danger">Delete</button>`);db.onclick=()=>{S.incidents=S.incidents.filter(x=>x.id!==d.id);save('incidents');ov.remove();toast('Removed');renderIncidents();};foot.appendChild(db);}
+  const rr=E(`<div class="flex g10"></div>`);const cb=E(`<button class="btn btn-ghost">Cancel</button>`);cb.onclick=()=>ov.remove();
+  const sb=E(`<button class="btn btn-primary">${isEdit?'Save Changes':'Log Incident'}</button>`);
+  sb.onclick=()=>{const rec=getVals();if(!rec.studentId||!rec.category||!rec.severity){alert('Student, category and severity required.');return;}if(rec.severity==="Level 4 \u2013 Severe"&&!rec.dslNotified){if(!confirm('Level 4 incident: DSL notification not checked. BMS CoC requires same-session DSL escalation. Continue?'))return;}if(isEdit)S.incidents=S.incidents.map(x=>x.id===rec.id?rec:x);else{rec.id=nextId(S.incidents,'INC');S.incidents.push(rec);}save('incidents');ov.remove();toast(isEdit?'Incident updated':'Incident logged');renderIncidents();};
+  rr.appendChild(cb);rr.appendChild(sb);foot.appendChild(rr);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'xwide');
+}
+function incView(inc){
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>${inc.id} \u00b7 ${stuName(inc.studentId)}</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');
+  const flags=mk('div','flex g8 wrap mb18');[badge(inc.severity,SEV_MAP),badge(inc.status,STA_MAP)].forEach(b=>flags.appendChild(b));
+  if(inc.repeat)flags.appendChild(E(`<span class="badge b-l4">Repeat</span>`));
+  if(inc.bipExists)flags.appendChild(E(`<span class="badge b-blue">BIP Active</span>`));
+  if(inc.dslNotified)flags.appendChild(E(`<span class="badge" style="background:#d4edda;color:#1A4A2A">DSL \u2713</span>`));
+  if(inc.safetyPlan)flags.appendChild(E(`<span class="badge" style="background:#d1ecf1;color:#17768C">Safety Plan \u2713</span>`));
+  if(inc.cocCode)flags.appendChild(E(`<span class="badge b-blue">CoC ${inc.cocCode}</span>`));
+  body.appendChild(flags);
+  if(inc.severity==="Level 4 \u2013 Severe"&&!inc.dslNotified)body.appendChild(E(`<div class="sg-ban"><div class="sg-i">\ud83d\udea8</div><div class="sg-t">Level 4 \u2013 DSL notification not yet documented. BMS CoC requires same-session escalation.</div></div>`));
+  const g=mk('div','g3 mb18');g.style.gap='9px';[['Date',inc.date],['Time',inc.time||'\u2014'],['Period',inc.period||'\u2014'],['Student',stuName(inc.studentId)],['Staff',sfName(inc.staffId)],['Location',inc.location||'\u2014'],['Category',inc.category],['CoC Code',inc.cocCode||'\u2014'],['Evidence',inc.evidence||'\u2014'],['Consequence',inc.consequence||'\u2014'],['Intervention',inc.intervention||'\u2014'],['Prior Incidents',inc.priorCount||0]].forEach(([l,v])=>g.appendChild(iBox(l,v)));body.appendChild(g);
+  [['Trigger',inc.trigger,'#f8f9fa'],['Description',inc.description,'#f8f9fa'],['Immediate Action',inc.action,'#eef0f6'],['Parent Response',inc.parentResponse,'#fff3cd'],['Notes',inc.notes,'#d1ecf1']].forEach(([l,v,bg])=>{if(v)body.appendChild(E(`<div style="background:${bg};padding:9px 13px;border-radius:8px;margin-bottom:9px;font-size:12.5px;line-height:1.6"><strong>${l}:</strong> ${v}</div>`));});
+  const foot=E(`<div class="flex g10 jb" style="margin-top:16px"></div>`);const eb=E(`<button class="btn btn-secondary">Edit</button>`);eb.onclick=()=>{ov.remove();incModal(inc);};const xb=E(`<button class="btn btn-ghost">Close</button>`);xb.onclick=()=>ov.remove();foot.appendChild(eb);foot.appendChild(xb);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'wide');
+}
+
+const CONDUCT_DATA=[
+  ["Calling Out","Level 1 \u2013 Minor","101","Redirection","Teacher monitor","Verbal Warning \u2192 Reflection"],
+  ["Off Task","Level 1 \u2013 Minor","101","Verbal Warning","Engagement strategy","Seat Change \u2192 Conference"],
+  ["Minor Disruption","Level 1 \u2013 Minor","101","Redirection","Class intervention","Verbal Warning \u2192 Reflection"],
+  ["Repeated Disruption","Level 2 \u2013 Repeated","109","Reflection + Parent","Behaviour tracking","Coordinator Referral \u2192 BIP"],
+  ["Non-Compliance","Level 2 \u2013 Repeated","109","Reflection + Coordinator","Trigger identification","Parent Meeting \u2192 Behaviour Contract"],
+  ["Defiance","Level 2 \u2013 Repeated","205","Coordinator Referral","Parent meeting","Detention \u2192 ISS"],
+  ["Technology Misuse","Level 2 \u2013 Repeated","106","Loss of Privilege","Device policy","Parent Meeting \u2192 Confiscation"],
+  ["Inappropriate Language","Level 2 \u2013 Repeated","109","Reflection Sheet","Social coaching","Detention \u2192 Parent Meeting"],
+  ["Disrespect to Staff","Level 2 \u2013 Repeated","205","Detention","Behaviour reflection","Coordinator \u2192 Parent Meeting"],
+  ["Peer Conflict","Level 2 \u2013 Repeated","108","Restorative Conversation","Mediation","Counsellor \u2192 BIP"],
+  ["Emotional Dysregulation","Level 2 \u2013 Repeated","109","Counsellor Referral","Trigger analysis","CICO \u2192 BIP \u2192 Safety Plan"],
+  ["Social Isolation","Level 2 \u2013 Repeated","\u2014","Counsellor Referral","Social skills support","Buddy \u2192 Social Skills Group"],
+  ["Bullying","Level 3 \u2013 Significant","204","Counsellor + Parent","Monitoring plan","Behaviour Contract \u2192 ISS"],
+  ["Verbal Aggression","Level 3 \u2013 Significant","109","Coordinator Referral","De-escalation","Counsellor \u2192 Safety Plan"],
+  ["Harassment","Level 3 \u2013 Significant","305","Admin Review","Formal investigation","Parent Meeting \u2192 ISS \u2192 Safeguarding"],
+  ["Leaving Class Without Permission","Level 3 \u2013 Significant","108","Coordinator Referral","Safety review","Parent Meeting \u2192 Safety Plan"],
+  ["Property Damage","Level 3 \u2013 Significant","108","Admin Review","Restitution","Parent Meeting \u2192 ISS"],
+  ["Stealing","Level 3 \u2013 Significant","303","Admin Review","Behaviour contract","Parent Meeting \u2192 Safeguarding"],
+  ["Physical Aggression","Level 4 \u2013 Severe","302","Admin + DSL","Safety plan + BIP","Safety Plan \u2192 OSS \u2192 Safeguarding"],
+  ["Fighting","Level 4 \u2013 Severe","302","Suspension + DSL","Formal investigation","Safety Plan \u2192 OSS \u2192 Safeguarding"],
+  ["Threatening Others","Level 4 \u2013 Severe","302","Admin + DSL","Risk assessment","Safety Plan \u2192 OSS \u2192 Safeguarding"],
+  ["Self-Harm Concern","Level 4 \u2013 Severe","305","Counsellor + DSL","Immediate escalation","Emergency Safeguarding Referral"],
+  ["Possession of Unsafe Item","Level 4 \u2013 Severe","305","Admin + DSL","Safety action","Emergency Safeguarding Referral"],
+  ["Serious Safety Concern","Level 4 \u2013 Severe","305","Emergency Safeguarding","Immediate escalation","Emergency Safeguarding Referral"]
+];
+let condQ='',condSev='';
+function renderConduct(){
+  const pg=$('page-conduct');pg.innerHTML='';
+  pg.appendChild(E(`<div class="sec-hdr mb14"><h2>BMS Code of Conduct Framework (${CONDUCT_DATA.length} Behaviours)</h2></div>`));
+  const fc=mk('div','card mb14');const fb=mk('div','flex g10 wrap ai');
+  const si=inp('text',condQ,'Search behaviours\u2026');si.style.flex='2';si.style.margin='0';si.oninput=e=>{condQ=e.target.value;renderConduct();};
+  const ss=sel([''].concat(SEVERITIES),condSev,'All Levels');ss.style.flex='1';ss.style.margin='0';ss.onchange=e=>{condSev=e.target.value;renderConduct();};
+  [si,ss].forEach(x=>fb.appendChild(x));
+  if(condQ||condSev){const cb=E(`<button class="btn btn-ghost btn-sm">Clear</button>`);cb.onclick=()=>{condQ='';condSev='';renderConduct();};fb.appendChild(cb);}
+  fc.appendChild(fb);pg.appendChild(fc);
+  const filt=CONDUCT_DATA.filter(([v,s])=>(!condSev||s===condSev)&&(!condQ||v.toLowerCase().includes(condQ.toLowerCase())));
+  const tc=mk('div','card');const tw=mk('div','table-wrap');const t=document.createElement('table');
+  t.innerHTML=`<thead><tr><th>Behaviour</th><th>Severity</th><th>CoC Code</th><th>Consequence</th><th>Follow-up</th><th>Escalation</th></tr></thead>`;
+  const tb=document.createElement('tbody');if(!filt.length)tb.innerHTML=`<tr><td colspan="6" class="empty-row">No behaviours found.</td></tr>`;
+  filt.forEach(([v,s,c,co,f,e])=>{const st=SEV_MAP[s]||{};const tr=document.createElement('tr');tr.style.background=st.bg+'33';tr.innerHTML=`<td style="font-weight:700;color:var(--navy);font-size:12px">${v}</td><td></td><td><span class="badge b-blue">${c}</span></td><td style="font-size:11.5px;color:var(--blue);font-weight:600">${co}</td><td style="font-size:11.5px;color:#495057">${f}</td><td style="font-size:10.5px;color:#6c757d;font-style:italic">${e}</td>`;tr.cells[1].appendChild(badge(s,SEV_MAP));tb.appendChild(tr);});
+  t.appendChild(tb);tw.appendChild(t);tc.appendChild(tw);pg.appendChild(tc);
+  const leg=mk('div','flex g8 wrap');leg.style.marginTop='11px';SEVERITIES.forEach(s=>{const st=SEV_MAP[s]||{};const cnt=CONDUCT_DATA.filter(r=>r[1]===s).length;leg.appendChild(E(`<span class="badge" style="background:${st.bg};color:${st.color};padding:4px 12px">${s} (${cnt})</span>`));});pg.appendChild(leg);
+}
+function renderRestorative(){
+  const pg=$('page-restorative');pg.innerHTML='';
+  pg.appendChild(E(`<div class="sec-hdr mb14"><h2>Restorative Practice Framework</h2></div>`));
+  pg.appendChild(E(`<div class="alert alert-blue mb18"><div class="alert-icon">\ud83e\udd1d</div><div><div class="al-t">Restorative practice complements consequences \u2013 it does not replace them</div><div class="al-s">Used for all Level 2+ incidents before escalation, and all Level 3\u20134 after safety is established. Return-to-school after suspension must include a restorative conversation.</div></div></div>`));
+  const qc=mk('div','card mb18');qc.innerHTML=`<div class="sec-hdr"><h2>The Five Restorative Questions</h2></div>`;
+  [['What happened from your perspective?','Allows the student to tell their version without judgment.'],['What were you thinking and feeling at the time?','Builds self-awareness and emotional literacy.'],['Who has been affected, and how?','Develops empathy and recognition of impact.'],['What do you think needs to happen to make things right?','Builds accountability and ownership.'],['What support do you need to make sure this does not happen again?','Focuses on growth, not just repair.']].forEach(([q,p])=>qc.appendChild(E(`<div class="rest-q"><strong>${q}</strong><div style="font-size:11.5px;color:#6c757d;margin-top:4px;font-weight:400">${p}</div></div>`)));
+  pg.appendChild(qc);
+  const pc=mk('div','card mb18');pc.innerHTML=`<div class="sec-hdr"><h2>Conflict Resolution Process</h2></div>`;
+  ['Both parties spoken to separately first. No joint conversation until both are calm and willing.','Neutral facilitator \u2013 Stage Coordinator or Counsellor \u2013 leads the conversation.','Both parties agree to participate voluntarily. The process is never imposed.','Written restorative agreement produced at the end and signed by all parties.','Follow-up check-in at 2 weeks and 4 weeks post-resolution.'].forEach((s,i)=>pc.appendChild(E(`<div class="flex ai g10" style="padding:7px 0;border-bottom:1px solid #f5f6fa"><div style="width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:12px;flex-shrink:0">${i+1}</div><div style="font-size:12.5px;color:#333">${s}</div></div>`)));
+  pg.appendChild(pc);
+  const ir=S.incidents.filter(i=>i.intervention==='Restorative');
+  const rc=mk('div','card');rc.innerHTML=`<div class="sec-hdr"><h2>Restoratively Handled Incidents (${ir.length})</h2></div>`;
+  if(!ir.length)rc.insertAdjacentHTML('beforeend',`<p style="color:#adb5bd;font-size:12.5px">No restorative interventions logged yet.</p>`);
+  ir.forEach(inc=>rc.insertAdjacentHTML('beforeend',`<div class="flex ai g10" style="padding:7px 0;border-bottom:1px solid #f5f6fa"><span>\ud83e\udd1d</span><div style="flex:1;min-width:0"><div style="font-size:12px;font-weight:700;color:var(--navy)">${inc.id} \u00b7 ${stuName(inc.studentId)}</div><div style="font-size:10.5px;color:#6c757d">${inc.date} \u00b7 ${inc.category} \u00b7 ${inc.status}</div></div></div>`));
+  pg.appendChild(rc);
+}
+
+let conQ='';
+function renderContacts(){
+  const pg=$('page-contacts');pg.innerHTML='';
+  const hdr=E(`<div class="sec-hdr mb14"><h2>Parent Communication Log (${S.contacts.length})</h2><button class="btn btn-blue">+ Add Contact</button></div>`);
+  hdr.querySelector('button').onclick=()=>conModal(null);pg.appendChild(hdr);
+  const mis=S.incidents.filter(i=>(i.severity==="Level 3 \u2013 Significant"||i.severity==="Level 4 \u2013 Severe")&&i.parentContacted!=="Yes");
+  if(mis.length)pg.appendChild(E(`<div class="alert alert-red"><div class="alert-icon">\ud83d\udcde</div><div><div class="al-t">${mis.length} Level 3\u20134 Incident(s) Without Documented Parent Contact</div><div class="al-s">BMS CoC: Same-day contact for Level 3; within-session contact for Level 4.</div></div></div>`));
+  const sc=mk('div','card mb14');const si=inp('text',conQ,'Search contacts\u2026');si.style.margin='0';si.oninput=e=>{conQ=e.target.value;renderContacts();};sc.appendChild(si);pg.appendChild(sc);
+  const filt=S.contacts.filter(c=>!conQ||c.parentName.toLowerCase().includes(conQ.toLowerCase())||stuName(c.studentId).toLowerCase().includes(conQ.toLowerCase()));
+  const tc=mk('div','card');const tw=mk('div','table-wrap');const t=document.createElement('table');
+  t.innerHTML=`<thead><tr><th>ID</th><th>Date</th><th>Student</th><th>Parent</th><th>Type</th><th>Method</th><th>Staff</th><th>Actions</th></tr></thead>`;
+  const tb=document.createElement('tbody');if(!filt.length)tb.innerHTML=`<tr><td colspan="8" class="empty-row">No contacts found.</td></tr>`;
+  [...filt].sort((a,b)=>b.date.localeCompare(a.date)).forEach(c=>{
+    const isPos=c.type.toLowerCase().includes('positive');const tr=document.createElement('tr');
+    tr.innerHTML=`<td style="font-size:10px;font-weight:600;color:#6c757d">${c.id}</td><td style="font-size:11.5px">${c.date}</td><td style="font-weight:700;color:var(--navy);font-size:12px">${stuName(c.studentId)}</td><td style="font-size:11.5px">${c.parentName}</td><td><span class="badge" style="background:${isPos?'#d4edda':'#ffe5cc'};color:${isPos?'#1A4A2A':'#7a3a00'}">${c.type}</span></td><td><span class="badge b-blue">${c.method}</span></td><td style="font-size:11.5px">${sfName(c.staffId)}</td><td></td>`;
+    const vb=E(`<button class="btn btn-ghost btn-xs" style="margin-right:4px">View</button>`);vb.onclick=()=>conView(c);const eb=E(`<button class="btn btn-secondary btn-xs">Edit</button>`);eb.onclick=()=>conModal(c);tr.cells[7].appendChild(vb);tr.cells[7].appendChild(eb);tb.appendChild(tr);
+  });
+  t.appendChild(tb);tw.appendChild(t);tc.appendChild(tw);pg.appendChild(tc);
+}
+function conModal(c){
+  const isEdit=!!c;const d=c?{...c}:{id:'',date:new Date().toISOString().split('T')[0],studentId:'',parentName:'',method:'',staffId:'',type:'',summary:'',outcome:'',followUp:''};
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>${isEdit?'Edit':'Add'} Parent Contact</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');const g=mk('div','g2');g.style.gap='11px';
+  const stuS=document.createElement('select');stuS.innerHTML=`<option value="">Select student\u2026</option>`+S.students.map(s=>`<option value="${s.id}"${s.id===d.studentId?' selected':''}>${s.name}</option>`).join('');
+  const sfS=document.createElement('select');sfS.innerHTML=`<option value="">Select staff\u2026</option>`+S.staff.map(s=>`<option value="${s.id}"${s.id===d.staffId?' selected':''}>${s.name}</option>`).join('');
+  const dateI=inp('date',d.date);const parN=inp('text',d.parentName,'Parent / guardian name');const methS=sel(CMETHODS,d.method,'Method');const typeI=inp('text',d.type,'Contact type e.g. Behaviour Concern \u2013 Level 3');const sumT=ta(d.summary,3,'Summary\u2026');const outT=ta(d.outcome,2,'Outcome / response\u2026');const fuT=ta(d.followUp,2,'Follow-up required\u2026');
+  [fsec('Contact Details','var(--navy)'),field('Student',stuS,true),field('Date',dateI,true),field('Parent / Guardian',parN,true),field('Staff',sfS,true),field('Method',methS,true),field('Contact Type',typeI,true,true),fsec('Content','var(--blue)'),field('Summary',sumT,true,true),field('Outcome / Response',outT,false,true),field('Follow-up Required',fuT,false,true)].forEach(f=>g.appendChild(f));
+  body.appendChild(g);
+  const foot=E(`<div class="flex jb" style="margin-top:14px"></div>`);
+  if(isEdit){const db=E(`<button class="btn btn-danger">Delete</button>`);db.onclick=()=>{S.contacts=S.contacts.filter(x=>x.id!==d.id);save('contacts');ov.remove();toast('Removed');renderContacts();};foot.appendChild(db);}
+  const rr=E(`<div class="flex g10"></div>`);const cb=E(`<button class="btn btn-ghost">Cancel</button>`);cb.onclick=()=>ov.remove();
+  const sb=E(`<button class="btn btn-primary">${isEdit?'Save':'Add Contact'}</button>`);
+  sb.onclick=()=>{const rec={...d,studentId:stuS.value,date:dateI.value,parentName:parN.value,staffId:sfS.value,method:methS.value,type:typeI.value,summary:sumT.value,outcome:outT.value,followUp:fuT.value};if(!rec.studentId||!rec.method){alert('Student and method required.');return;}if(isEdit)S.contacts=S.contacts.map(x=>x.id===rec.id?rec:x);else{rec.id=nextId(S.contacts,'CON');S.contacts.push(rec);}save('contacts');ov.remove();toast(isEdit?'Updated':'Contact logged');renderContacts();};
+  rr.appendChild(cb);rr.appendChild(sb);foot.appendChild(rr);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'wide');
+}
+function conView(c){
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>Parent Contact \u2014 ${c.id}</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');const g=mk('div','g2 mb16');g.style.gap='9px';
+  [['Date',c.date],['Student',stuName(c.studentId)],['Parent',c.parentName],['Method',c.method],['Type',c.type],['Staff',sfName(c.staffId)]].forEach(([l,v])=>g.appendChild(iBox(l,v)));body.appendChild(g);
+  [['Summary',c.summary],['Outcome',c.outcome],['Follow-up',c.followUp]].forEach(([l,v])=>{if(v)body.appendChild(E(`<div style="margin-bottom:9px"><div style="font-size:10px;font-weight:700;color:#6c757d;text-transform:uppercase;margin-bottom:4px">${l}</div><div style="background:#f8f9fa;padding:9px 13px;border-radius:8px;font-size:12.5px">${v}</div></div>`));});
+  const foot=E(`<div class="flex g10 jb" style="margin-top:14px"></div>`);const eb=E(`<button class="btn btn-secondary">Edit</button>`);eb.onclick=()=>{ov.remove();conModal(c);};const xb=E(`<button class="btn btn-ghost">Close</button>`);xb.onclick=()=>ov.remove();foot.appendChild(eb);foot.appendChild(xb);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'narrow');
+}
+function renderRecognition(){
+  const pg=$('page-recognition');pg.innerHTML='';
+  const hdr=E(`<div class="sec-hdr mb14"><h2>Recognition Awards (${S.recognition.length})</h2><button class="btn btn-blue">+ Log Award</button></div>`);
+  hdr.querySelector('button').onclick=()=>recModal(null);pg.appendChild(hdr);
+  pg.appendChild(E(`<div class="alert alert-green mb14"><div class="alert-icon">\u2b50</div><div><div class="al-t">Recognition is at least as important as the response to behaviour</div><div class="al-s">BMS CoC: Minimum one positive parent contact per class per week. Celebrate effort, character, and growth.</div></div></div>`));
+  const tc=mk('div','card');const tw=mk('div','table-wrap');const t=document.createElement('table');
+  t.innerHTML=`<thead><tr><th>ID</th><th>Date</th><th>Student</th><th>Award</th><th>Core Value</th><th>Staff</th><th>Parent Notified</th><th>Actions</th></tr></thead>`;
+  const tb=document.createElement('tbody');if(!S.recognition.length)tb.innerHTML=`<tr><td colspan="8" class="empty-row">No awards logged yet. Start recognising your students!</td></tr>`;
+  [...S.recognition].sort((a,b)=>b.date.localeCompare(a.date)).forEach(r=>{const tr=document.createElement('tr');tr.innerHTML=`<td style="font-size:10px;font-weight:600;color:#6c757d">${r.id}</td><td style="font-size:11.5px">${r.date}</td><td style="font-weight:700;color:var(--navy);font-size:12px">${stuName(r.studentId)}</td><td><span class="badge" style="background:#d4edda;color:#1A4A2A">\u2b50 ${r.type}</span></td><td><span class="badge b-blue">${r.value}</span></td><td style="font-size:11.5px">${sfName(r.staffId)}</td><td>${r.parentNotified?`<span style="color:#28a745;font-size:14px">\u2713</span>`:`<span style="color:#adb5bd;font-size:11px">\u2014</span>`}</td><td></td>`;const eb=E(`<button class="btn btn-ghost btn-xs">Edit</button>`);eb.onclick=()=>recModal(r);tr.cells[7].appendChild(eb);tb.appendChild(tr);});
+  t.appendChild(tb);tw.appendChild(t);tc.appendChild(tw);pg.appendChild(tc);
+}
+function recModal(rec){
+  const isEdit=!!rec;const d=rec?{...rec}:{id:'',date:new Date().toISOString().split('T')[0],studentId:'',type:'',value:'',staffId:'',description:'',parentNotified:false};
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>${isEdit?'Edit':'Log'} Award</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');const g=mk('div','g2');g.style.gap='11px';
+  const stuS=document.createElement('select');stuS.innerHTML=`<option value="">Select student\u2026</option>`+S.students.map(s=>`<option value="${s.id}"${s.id===d.studentId?' selected':''}>${s.name}</option>`).join('');
+  const sfS=document.createElement('select');sfS.innerHTML=`<option value="">Select staff\u2026</option>`+S.staff.map(s=>`<option value="${s.id}"${s.id===d.staffId?' selected':''}>${s.name}</option>`).join('');
+  const dateI=inp('date',d.date);const typeS=sel(REC_TYPES,d.type,'Award type');const valS=sel(CORE_VALUES,d.value,'Core value');const descT=ta(d.description,3,'Describe specifically what the student did\u2026');
+  const parCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:d.parentNotified});
+  [field('Student',stuS,true),field('Date',dateI,true),field('Award Type',typeS,true),field('Core Value',valS,true),field('Staff',sfS,true),field('Description',descT,true,true),E(`<div class="gf"><label class="chk">${parCb.outerHTML} Parent Notified</label></div>`)].forEach(f=>g.appendChild(f));
+  body.appendChild(g);const parCheck=g.querySelector('input[type=checkbox]');
+  const foot=E(`<div class="flex jb" style="margin-top:14px"></div>`);
+  if(isEdit){const db=E(`<button class="btn btn-danger">Delete</button>`);db.onclick=()=>{S.recognition=S.recognition.filter(x=>x.id!==d.id);save('recognition');ov.remove();toast('Removed');renderRecognition();};foot.appendChild(db);}
+  const rr=E(`<div class="flex g10"></div>`);const cb=E(`<button class="btn btn-ghost">Cancel</button>`);cb.onclick=()=>ov.remove();
+  const sb=E(`<button class="btn btn-primary">${isEdit?'Save':'Log Award'}</button>`);
+  sb.onclick=()=>{const r={...d,studentId:stuS.value,date:dateI.value,type:typeS.value,value:valS.value,staffId:sfS.value,description:descT.value,parentNotified:parCheck.checked};if(!r.studentId||!r.type){alert('Student and award type required.');return;}if(isEdit)S.recognition=S.recognition.map(x=>x.id===r.id?r:x);else{r.id=nextId(S.recognition,'REC');S.recognition.push(r);}save('recognition');ov.remove();toast(isEdit?'Updated':'Award logged');renderRecognition();};
+  rr.appendChild(cb);rr.appendChild(sb);foot.appendChild(rr);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'narrow');
+}
+
+function renderStaff(){
+  const pg=$('page-staff');pg.innerHTML='';
+  const hdr=E(`<div class="sec-hdr mb14"><h2>Staff Register (${S.staff.length})</h2><button class="btn btn-blue">+ Add Staff</button></div>`);
+  hdr.querySelector('button').onclick=()=>staffModal(null);pg.appendChild(hdr);
+  const tc=mk('div','card');const tw=mk('div','table-wrap');const t=document.createElement('table');
+  t.innerHTML=`<thead><tr><th>ID</th><th>Name</th><th>Role</th><th>Department</th><th>Email</th><th>DSL</th><th>Actions</th></tr></thead>`;
+  const tb=document.createElement('tbody');if(!S.staff.length)tb.innerHTML=`<tr><td colspan="7" class="empty-row">No staff found.</td></tr>`;
+  S.staff.forEach(s=>{const tr=document.createElement('tr');tr.innerHTML=`<td style="font-size:10px;font-weight:600;color:#6c757d">${s.id}</td><td style="font-weight:700;color:var(--navy)">${s.name}</td><td><span class="badge b-blue">${s.role}</span></td><td style="font-size:11.5px;color:#6c757d">${s.dept}</td><td style="font-size:11.5px;color:#6c757d">${s.email}</td><td>${s.dsl?`<span class="badge" style="background:#fddede;color:#8B1A1A">DSL \ud83d\udd12</span>`:`<span style="color:#adb5bd;font-size:11px">\u2014</span>`}</td><td></td>`;const eb=E(`<button class="btn btn-secondary btn-xs">Edit</button>`);eb.onclick=()=>staffModal(s);tr.cells[6].appendChild(eb);tb.appendChild(tr);});
+  t.appendChild(tb);tw.appendChild(t);tc.appendChild(tw);pg.appendChild(tc);
+}
+function staffModal(stf){
+  const isEdit=!!stf;const d=stf?{...stf}:{id:'',name:'',role:'',dept:'',email:'',phone:'',dsl:false};
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>${isEdit?'Edit':'Add'} Staff</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');const g=mk('div','g2');g.style.gap='11px';
+  const nameI=inp('text',d.name,'Full name');const roleS=sel(STAFF_ROLES,d.role,'Role');const deptI=inp('text',d.dept,'Department');const phoneI=inp('tel',d.phone,'Phone / extension');const emailI=inp('email',d.email,'Email');
+  const dslCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:d.dsl});
+  [field('Full Name',nameI,true),field('Role',roleS,true),field('Department',deptI),field('Phone',phoneI),field('Email',emailI,false,true),E(`<div class="gf"><label class="chk">${dslCb.outerHTML} Designated Safeguarding Lead (DSL)</label></div>`)].forEach(f=>g.appendChild(f));
+  body.appendChild(g);const dslCheck=g.querySelector('input[type=checkbox]');
+  const foot=E(`<div class="flex jb" style="margin-top:14px"></div>`);
+  if(isEdit){const db=E(`<button class="btn btn-danger">Delete</button>`);db.onclick=()=>{S.staff=S.staff.filter(x=>x.id!==d.id);save('staff');ov.remove();toast('Removed');renderStaff();};foot.appendChild(db);}
+  const rr=E(`<div class="flex g10"></div>`);const cb=E(`<button class="btn btn-ghost">Cancel</button>`);cb.onclick=()=>ov.remove();
+  const sb=E(`<button class="btn btn-primary">${isEdit?'Save':'Add'}</button>`);
+  sb.onclick=()=>{const rec={...d,name:nameI.value.trim(),role:roleS.value,dept:deptI.value,phone:phoneI.value,email:emailI.value,dsl:dslCheck.checked};if(!rec.name||!rec.role){alert('Name and role required.');return;}if(isEdit)S.staff=S.staff.map(x=>x.id===rec.id?rec:x);else{rec.id=nextId(S.staff,'STF');S.staff.push(rec);}save('staff');ov.remove();toast(isEdit?'Updated':'Staff added');renderStaff();};
+  rr.appendChild(cb);rr.appendChild(sb);foot.appendChild(rr);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'narrow');
+}
+function renderDuty(){
+  const pg=$('page-duty');pg.innerHTML='';
+  const hdr=E(`<div class="sec-hdr mb14"><h2>Supervision Duty Rota (${S.duty.length} zones)</h2><button class="btn btn-blue">+ Add Zone</button></div>`);
+  hdr.querySelector('button').onclick=()=>dutyModal(null);pg.appendChild(hdr);
+  pg.appendChild(E(`<div class="alert alert-amber mb14"><div class="alert-icon">\ud83d\udee1\ufe0f</div><div><div class="al-t">All Year 1 and Year 2 students must be supervised at all times</div><div class="al-s">BMS CoC: No Y1\u20132 student may move unsupervised to upper floors, ICT rooms, or cafeteria. Teacher escort mandatory for all transitions. This is a safeguarding requirement.</div></div></div>`));
+  const tc=mk('div','card');const tw=mk('div','table-wrap');const t=document.createElement('table');
+  t.innerHTML=`<thead><tr><th>Zone</th><th>Time</th><th>Assigned Staff</th><th>Days</th><th>Actions</th></tr></thead>`;
+  const tb=document.createElement('tbody');if(!S.duty.length)tb.innerHTML=`<tr><td colspan="5" class="empty-row">No duty zones configured. This is a safeguarding gap \u2013 publish the rota now.</td></tr>`;
+  S.duty.forEach(du=>{const tr=document.createElement('tr');tr.innerHTML=`<td style="font-weight:700;color:var(--navy)">${du.zone}</td><td style="font-size:11.5px">${du.time}</td><td style="font-weight:600;color:var(--blue)">${sfName(du.staffId)}</td><td>${du.days.split(',').map(d=>`<span class="duty-tag">${d.trim()}</span>`).join('')}</td><td></td>`;const eb=E(`<button class="btn btn-ghost btn-xs">Edit</button>`);eb.onclick=()=>dutyModal(du);tr.cells[4].appendChild(eb);tb.appendChild(tr);});
+  t.appendChild(tb);tw.appendChild(t);tc.appendChild(tw);pg.appendChild(tc);
+}
+function dutyModal(du){
+  const isEdit=!!du;const d=du?{...du}:{id:'',zone:'',time:'',staffId:'',days:''};
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>${isEdit?'Edit':'Add'} Duty Zone</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');const g=mk('div','g2');g.style.gap='11px';
+  const zoneS=sel(DUTY_ZONES,d.zone,'Select zone');const timeI=inp('text',d.time,'e.g. 07:45\u201308:10');
+  const sfS=document.createElement('select');sfS.innerHTML=`<option value="">Select staff\u2026</option>`+S.staff.map(s=>`<option value="${s.id}"${s.id===d.staffId?' selected':''}>${s.name}</option>`).join('');
+  const daysI=inp('text',d.days,'e.g. Mon,Tue,Wed,Thu,Sun');
+  [field('Zone',zoneS,true),field('Time',timeI,true),field('Assigned Staff',sfS,true),field('Days',daysI,true,true)].forEach(f=>g.appendChild(f));body.appendChild(g);
+  const foot=E(`<div class="flex jb" style="margin-top:14px"></div>`);
+  if(isEdit){const db=E(`<button class="btn btn-danger">Delete</button>`);db.onclick=()=>{S.duty=S.duty.filter(x=>x.id!==d.id);save('duty');ov.remove();toast('Removed');renderDuty();};foot.appendChild(db);}
+  const rr=E(`<div class="flex g10"></div>`);const cb=E(`<button class="btn btn-ghost">Cancel</button>`);cb.onclick=()=>ov.remove();
+  const sb=E(`<button class="btn btn-primary">${isEdit?'Save':'Add Zone'}</button>`);
+  sb.onclick=()=>{const rec={...d,zone:zoneS.value,time:timeI.value,staffId:sfS.value,days:daysI.value};if(!rec.zone||!rec.staffId){alert('Zone and staff required.');return;}if(isEdit)S.duty=S.duty.map(x=>x.id===rec.id?rec:x);else{rec.id=nextId(S.duty,'DUT');S.duty.push(rec);}save('duty');ov.remove();toast(isEdit?'Updated':'Zone added');renderDuty();};
+  rr.appendChild(cb);rr.appendChild(sb);foot.appendChild(rr);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'narrow');
+}
+function renderSafeguarding(){
+  const pg=$('page-safeguarding');pg.innerHTML='';
+  const hdr=E(`<div class="sec-hdr mb14"><h2>Safeguarding Log (${S.safeguarding.length})</h2><button class="btn btn-danger">+ Log Concern</button></div>`);
+  hdr.querySelector('button').onclick=()=>sgModal(null);pg.appendChild(hdr);
+  pg.appendChild(E(`<div class="sg-ban mb14"><div class="sg-i">\ud83d\udd12</div><div class="sg-t">Safeguarding is the responsibility of every adult in this school. No concern is too small to report. The DSL must be informed of all safeguarding concerns on the same day they are identified.</div></div>`));
+  const active=S.safeguarding.filter(s=>s.status==='Active'||s.status==='Pending Resolution');
+  if(active.length)pg.appendChild(E(`<div class="alert alert-red mb14"><div class="alert-icon">\ud83d\udea8</div><div><div class="al-t">${active.length} Active / Pending Concern(s) \u2014 Review Required</div><div class="al-s">${active.map(s=>s.type).join(' \u00b7 ')}</div></div></div>`));
+  const tc=mk('div','card');const tw=mk('div','table-wrap');const t=document.createElement('table');
+  t.innerHTML=`<thead><tr><th>ID</th><th>Date</th><th>Type</th><th>Student</th><th>DSL</th><th>External</th><th>Status</th><th>Review</th><th>Actions</th></tr></thead>`;
+  const tb=document.createElement('tbody');if(!S.safeguarding.length)tb.innerHTML=`<tr><td colspan="9" class="empty-row">No safeguarding concerns logged.</td></tr>`;
+  [...S.safeguarding].sort((a,b)=>b.date.localeCompare(a.date)).forEach(sg=>{
+    const stBg=sg.status==='Active'?'#fddede':sg.status==='Pending Resolution'?'#fff3cd':'#d4edda';const stCol=sg.status==='Active'?'#8B1A1A':sg.status==='Pending Resolution'?'#7A3A00':'#1A4A2A';
+    const tr=document.createElement('tr');tr.innerHTML=`<td style="font-size:10px;font-weight:600;color:#6c757d">${sg.id}</td><td style="font-size:11.5px">${sg.date}</td><td style="font-weight:700;color:var(--navy);font-size:11.5px">${sg.type}</td><td style="font-size:11.5px">${sg.studentId?stuName(sg.studentId):'General'}</td><td>${sg.dslNotified?`<span style="color:#28a745;font-size:14px">\u2713</span>`:`<span style="color:#dc3545;font-size:14px">\u2717</span>`}</td><td>${sg.externalReferral?`<span style="color:#28a745;font-size:14px">\u2713</span>`:`<span style="color:#adb5bd;font-size:11px">\u2014</span>`}</td><td><span class="badge" style="background:${stBg};color:${stCol}">${sg.status}</span></td><td style="font-size:11.5px;color:#6c757d">${sg.reviewDate||'\u2014'}</td><td></td>`;
+    const vb=E(`<button class="btn btn-ghost btn-xs" style="margin-right:4px">View</button>`);vb.onclick=()=>sgView(sg);const eb=E(`<button class="btn btn-secondary btn-xs">Edit</button>`);eb.onclick=()=>sgModal(sg);tr.cells[8].appendChild(vb);tr.cells[8].appendChild(eb);tb.appendChild(tr);
+  });
+  t.appendChild(tb);tw.appendChild(t);tc.appendChild(tw);pg.appendChild(tc);
+}
+function sgModal(sg){
+  const isEdit=!!sg;const d=sg?{...sg}:{id:'',date:new Date().toISOString().split('T')[0],studentId:'',type:'',concern:'',action:'',dslNotified:false,externalReferral:false,status:'Active',reviewDate:'',notes:''};
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>${isEdit?'Edit':'Log'} Safeguarding Concern</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');body.appendChild(E(`<div class="sg-ban" style="margin-bottom:12px"><div class="sg-i">\ud83d\udd12</div><div class="sg-t">Report to DSL on the same day. Do not investigate alone. Do not promise confidentiality to the student.</div></div>`));
+  const g=mk('div','g2');g.style.gap='11px';
+  const stuS=document.createElement('select');stuS.innerHTML=`<option value="">General / No specific student</option>`+S.students.map(s=>`<option value="${s.id}"${s.id===d.studentId?' selected':''}>${s.name}</option>`).join('');
+  const dateI=inp('date',d.date);const typeS=sel(SG_TYPES,d.type,'Concern type');const conT=ta(d.concern,3,'Describe the concern in detail\u2026');const actT=ta(d.action,3,'Action taken\u2026');const staS=sel(['Active','Pending Resolution','Resolved'],d.status,'Status');const revD=inp('date',d.reviewDate);const notT=ta(d.notes,2,'Notes\u2026');
+  const dslCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:d.dslNotified});const extCb=Object.assign(document.createElement('input'),{type:'checkbox',checked:d.externalReferral});
+  [fsec('Concern Details','var(--red)'),field('Student (if applicable)',stuS),field('Date',dateI,true),field('Concern Type',typeS,true),field('Concern Description',conT,true,true),field('Action Taken',actT,true,true),E(`<div class="gf flex g20 wrap"><label class="chk">${dslCb.outerHTML} DSL Notified Same Day</label><label class="chk">${extCb.outerHTML} External Referral Made</label></div>`),fsec('Resolution','var(--navy)'),field('Status',staS),field('Review Date',revD),field('Notes',notT,false,true)].forEach(f=>g.appendChild(f));
+  body.appendChild(g);const dslCheck=g.querySelectorAll('input[type=checkbox]')[0];const extCheck=g.querySelectorAll('input[type=checkbox]')[1];
+  const foot=E(`<div class="flex jb" style="margin-top:14px"></div>`);
+  if(isEdit){const db=E(`<button class="btn btn-danger">Delete</button>`);db.onclick=()=>{S.safeguarding=S.safeguarding.filter(x=>x.id!==d.id);save('safeguarding');ov.remove();toast('Removed');renderSafeguarding();};foot.appendChild(db);}
+  const rr=E(`<div class="flex g10"></div>`);const cb=E(`<button class="btn btn-ghost">Cancel</button>`);cb.onclick=()=>ov.remove();
+  const sb=E(`<button class="btn btn-primary">${isEdit?'Save':'Log Concern'}</button>`);
+  sb.onclick=()=>{const rec={...d,studentId:stuS.value,date:dateI.value,type:typeS.value,concern:conT.value,action:actT.value,status:staS.value,reviewDate:revD.value,notes:notT.value,dslNotified:dslCheck.checked,externalReferral:extCheck.checked};if(!rec.type||!rec.concern){alert('Type and concern description required.');return;}if(!rec.dslNotified){if(!confirm('DSL not marked as notified. BMS CoC requires same-day DSL notification for all safeguarding concerns. Continue?'))return;}if(isEdit)S.safeguarding=S.safeguarding.map(x=>x.id===rec.id?rec:x);else{rec.id=nextId(S.safeguarding,'SG');S.safeguarding.push(rec);}save('safeguarding');ov.remove();toast(isEdit?'Updated':'Concern logged');renderSafeguarding();};
+  rr.appendChild(cb);rr.appendChild(sb);foot.appendChild(rr);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'wide');
+}
+function sgView(sg){
+  const con=mk('div');const hdr=E(`<div class="modal-hdr"><h3>Safeguarding \u2014 ${sg.id}</h3><button class="modal-close">\u2715</button></div>`);
+  const body=mk('div','modal-body');body.appendChild(E(`<div class="sg-ban" style="margin-bottom:12px"><div class="sg-i">\ud83d\udd12</div><div class="sg-t">${sg.type} \u00b7 ${sg.status} \u00b7 Review: ${sg.reviewDate||'Not set'}</div></div>`));
+  const g=mk('div','g2 mb16');g.style.gap='9px';[['Date',sg.date],['Student',sg.studentId?stuName(sg.studentId):'General'],['Type',sg.type],['DSL Notified',sg.dslNotified?'Yes \u2713':'No \u2717'],['External Referral',sg.externalReferral?'Yes \u2713':'\u2014'],['Status',sg.status]].forEach(([l,v])=>g.appendChild(iBox(l,v)));body.appendChild(g);
+  [['Concern',sg.concern,'#fddede'],['Action Taken',sg.action,'#f8f9fa'],['Notes',sg.notes,'#d1ecf1']].forEach(([l,v,bg])=>{if(v)body.appendChild(E(`<div style="margin-bottom:9px"><div style="font-size:10px;font-weight:700;color:#6c757d;text-transform:uppercase;margin-bottom:4px">${l}</div><div style="background:${bg};padding:9px 13px;border-radius:8px;font-size:12.5px;line-height:1.6">${v}</div></div>`));});
+  const foot=E(`<div class="flex g10 jb" style="margin-top:14px"></div>`);const eb=E(`<button class="btn btn-secondary">Edit</button>`);eb.onclick=()=>{ov.remove();sgModal(sg);};const xb=E(`<button class="btn btn-ghost">Close</button>`);xb.onclick=()=>ov.remove();foot.appendChild(eb);foot.appendChild(xb);body.appendChild(foot);con.appendChild(hdr);con.appendChild(body);hdr.querySelector('.modal-close').onclick=()=>ov.remove();const ov=openModal(con,'wide');
+}
+
+// ── Export / Import ───────────────────────────────────────────────────────────
+function exportData(){
+  const payload={exportedAt:new Date().toISOString(),version:'2026-2027',data:{students:S.students,staff:S.staff,incidents:S.incidents,attendance:S.attendance,bips:S.bips,contacts:S.contacts,recognition:S.recognition,safeguarding:S.safeguarding,duty:S.duty}};
+  const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`BMS_IMS_Export_${new Date().toISOString().split('T')[0]}.json`;a.click();URL.revokeObjectURL(url);
+  toast('Data exported successfully');
+}
+function importData(){
+  const input=document.createElement('input');input.type='file';input.accept='.json';
+  input.onchange=e=>{
+    const file=e.target.files[0];if(!file)return;
+    const reader=new FileReader();
+    reader.onload=evt=>{
+      try{
+        const payload=JSON.parse(evt.target.result);
+        if(!payload.data)throw new Error('Invalid file format');
+        const d=payload.data;
+        const counts=[];
+        if(d.students){S.students=d.students;save('students');counts.push(`${d.students.length} students`);}
+        if(d.staff){S.staff=d.staff;save('staff');counts.push(`${d.staff.length} staff`);}
+        if(d.incidents){S.incidents=d.incidents;save('incidents');counts.push(`${d.incidents.length} incidents`);}
+        if(d.attendance){S.attendance=d.attendance;save('attendance');}
+        if(d.bips){S.bips=d.bips;save('bips');}
+        if(d.contacts){S.contacts=d.contacts;save('contacts');}
+        if(d.recognition){S.recognition=d.recognition;save('recognition');}
+        if(d.safeguarding){S.safeguarding=d.safeguarding;save('safeguarding');}
+        if(d.duty){S.duty=d.duty;save('duty');}
+        toast('Imported: '+counts.join(', '));
+        nav('dashboard');renderDashboard();
+      }catch(err){alert('Import failed: '+err.message);}
+    };reader.readAsText(file);
+  };input.click();
+}
+function resetData(){
+  if(!confirm('This will delete ALL your data and restore the default sample records. This cannot be undone. Continue?'))return;
+  ['students','staff','incidents','attendance','bips','contacts','recognition','safeguarding','duty'].forEach(k=>localStorage.removeItem('bms_'+k));
+  loadData();updateSidebar();nav('dashboard');toast('Data reset to defaults');
+}
+function showDataManager(){
+  const con=mk('div');
+  const hdr=E(`<div class="modal-hdr"><h3>&#128196; Data Manager &ndash; Export / Import / Reset</h3><button class="modal-close">&#x2715;</button></div>`);
+  const body=mk('div','modal-body');
+  const counts=`Students: ${S.students.length} &nbsp;&bull;&nbsp; Staff: ${S.staff.length} &nbsp;&bull;&nbsp; Incidents: ${S.incidents.length} &nbsp;&bull;&nbsp; BIPs: ${S.bips.length} &nbsp;&bull;&nbsp; Contacts: ${S.contacts.length} &nbsp;&bull;&nbsp; Recognition: ${S.recognition.length} &nbsp;&bull;&nbsp; Safeguarding: ${S.safeguarding.length}`;
+  body.appendChild(E(`<div style="background:#f8f9fa;border-radius:10px;padding:14px 18px;margin-bottom:20px;font-size:12.5px;color:#495057;line-height:1.8"><strong style="color:var(--navy)">Current Data Summary</strong><br/>${counts}</div>`));
+
+  // Export section
+  const expCard=mk('div','');expCard.style.cssText='border:1.5px solid #dee2e6;border-radius:10px;padding:16px 20px;margin-bottom:14px;';
+  expCard.innerHTML=`<div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:6px">&#11015;&#65039; Export Data</div><div style="font-size:12px;color:#6c757d;margin-bottom:14px">Download all your records as a JSON file. Use this to back up your data or transfer it to another device.</div>`;
+  const expBtn=E(`<button class="btn btn-primary" style="width:100%">&#11015;&#65039; Download JSON Backup</button>`);expBtn.onclick=()=>{exportData();ov.remove();};
+  expCard.appendChild(expBtn);body.appendChild(expCard);
+
+  // Import section
+  const impCard=mk('div','');impCard.style.cssText='border:1.5px solid #dee2e6;border-radius:10px;padding:16px 20px;margin-bottom:14px;';
+  impCard.innerHTML=`<div style="font-size:13px;font-weight:800;color:var(--navy);margin-bottom:6px">&#11014;&#65039; Import Data</div><div style="font-size:12px;color:#6c757d;margin-bottom:14px">Upload a previously exported JSON backup file. This will merge or replace your current records with the imported data.</div>`;
+  const impBtn=E(`<button class="btn btn-blue" style="width:100%">&#11014;&#65039; Upload JSON Backup</button>`);impBtn.onclick=()=>{importData();ov.remove();};
+  impCard.appendChild(impBtn);body.appendChild(impCard);
+
+  // Reset section
+  const resCard=mk('div','');resCard.style.cssText='border:1.5px solid #dc3545;border-radius:10px;padding:16px 20px;background:#fff5f5;';
+  resCard.innerHTML=`<div style="font-size:13px;font-weight:800;color:#8B1A1A;margin-bottom:6px">&#9888;&#65039; Reset to Defaults</div><div style="font-size:12px;color:#a93226;margin-bottom:14px">Delete all your data and restore the original sample records. This cannot be undone. Export your data first if you need it.</div>`;
+  const resBtn=E(`<button class="btn btn-danger" style="width:100%">&#9888;&#65039; Reset All Data</button>`);resBtn.onclick=()=>{resetData();ov.remove();};
+  resCard.appendChild(resBtn);body.appendChild(resCard);
+
+  const foot=E(`<div class="flex" style="margin-top:20px;justify-content:flex-end"></div>`);
+  const closeBtn=E(`<button class="btn btn-ghost">Close</button>`);closeBtn.onclick=()=>ov.remove();
+  foot.appendChild(closeBtn);body.appendChild(foot);
+  con.appendChild(hdr);con.appendChild(body);
+  hdr.querySelector('.modal-close').onclick=()=>ov.remove();
+  const ov=openModal(con,'narrow');
+}
+
+document.addEventListener('DOMContentLoaded',()=>{
+  loadData();updateSidebar();
+  $('tb-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  renderDashboard();
+});
+</script>
+
+<script>
+// Register inline Service Worker for offline support
+if ('serviceWorker' in navigator) {
+  const swCode = `
+    const CACHE = 'bms-ims-v1';
+    self.addEventListener('install', e => {
+      self.skipWaiting();
+    });
+    self.addEventListener('activate', e => {
+      e.waitUntil(clients.claim());
+    });
+    self.addEventListener('fetch', e => {
+      // Serve from cache if available, else fetch
+      e.respondWith(
+        caches.match(e.request).then(r => r || fetch(e.request).catch(() => new Response('Offline')))
+      );
+    });
+  `;
+  const swBlob = new Blob([swCode], {type: 'application/javascript'});
+  const swURL  = URL.createObjectURL(swBlob);
+  navigator.serviceWorker.register(swURL, {scope: './'}).catch(()=>{});
+}
+</script>
+
+<style>
+#pwa-banner{position:fixed;bottom:0;left:0;right:0;background:var(--navy);color:#fff;padding:12px 20px;display:flex;align-items:center;justify-content:space-between;z-index:9999;font-family:'Inter',sans-serif;box-shadow:0 -4px 20px rgba(0,0,0,.3);transform:translateY(100%);transition:transform .4s ease;}
+#pwa-banner.show{transform:translateY(0);}
+#pwa-banner .pwa-text{font-size:13px;font-weight:600;line-height:1.4;}
+#pwa-banner .pwa-text span{display:block;font-size:11px;color:#8899bb;margin-top:2px;font-weight:400;}
+#pwa-banner .pwa-btns{display:flex;gap:10px;flex-shrink:0;}
+#pwa-banner .pwa-install{background:var(--blue);border:none;color:#fff;padding:8px 16px;border-radius:8px;font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;}
+#pwa-banner .pwa-dismiss{background:transparent;border:1px solid #4a5f80;color:#8899bb;padding:8px 12px;border-radius:8px;font-size:12px;cursor:pointer;font-family:inherit;}
+</style>
+<div id="pwa-banner">
+  <div class="pwa-text">
+    &#128640; Install BMS Stage IMS on your device
+    <span>Works offline &bull; Saves to home screen &bull; No app store needed</span>
+  </div>
+  <div class="pwa-btns">
+    <button class="pwa-dismiss" onclick="dismissPWA()">Not now</button>
+    <button class="pwa-install" onclick="installPWA()">&#11015;&#65039; Install</button>
+  </div>
+</div>
+<script>
+let deferredPrompt = null;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault();
+  deferredPrompt = e;
+  setTimeout(() => {
+    const banner = document.getElementById('pwa-banner');
+    if (banner && !localStorage.getItem('pwa_dismissed')) banner.classList.add('show');
+  }, 2000);
+});
+function installPWA() {
+  const banner = document.getElementById('pwa-banner');
+  if (banner) banner.classList.remove('show');
+  if (deferredPrompt) {
+    deferredPrompt.prompt();
+    deferredPrompt.userChoice.then(choice => {
+      if (choice.outcome === 'accepted') showToast('App installed! Open from your home screen.');
+      deferredPrompt = null;
+    });
+  } else {
+    // Fallback instructions
+    alert('To install:\n\n• Chrome Android: tap the 3-dot menu → "Add to Home Screen"\n• Safari iOS: tap Share → "Add to Home Screen"\n• Chrome Desktop: click the install icon in the address bar');
+  }
+}
+function dismissPWA() {
+  const banner = document.getElementById('pwa-banner');
+  if (banner) banner.classList.remove('show');
+  localStorage.setItem('pwa_dismissed', '1');
+}
+window.addEventListener('appinstalled', () => {
+  showToast('BMS Stage IMS installed successfully!');
+  deferredPrompt = null;
+});
+</script>
+
+<script>
+// Mobile sidebar toggle
+function toggleSidebar() {
+  const sb = document.getElementById('sidebar');
+  const ov = document.getElementById('sb-overlay');
+  if (!sb || !ov) return;
+  sb.classList.toggle('open');
+  ov.classList.toggle('show');
+}
+document.addEventListener('DOMContentLoaded', () => {
+  // Add overlay div
+  const ov = document.createElement('div');
+  ov.id = 'sb-overlay';
+  ov.onclick = toggleSidebar;
+  document.body.appendChild(ov);
+  // Add hamburger button to topbar
+  const tb = document.getElementById('topbar');
+  if (tb) {
+    const btn = document.createElement('button');
+    btn.className = 'tb-menu-btn';
+    btn.innerHTML = '&#9776;';
+    btn.onclick = toggleSidebar;
+    tb.insertBefore(btn, tb.firstChild);
+  }
+  // Close sidebar after navigation on mobile
+  document.querySelectorAll('.sb-btn').forEach(b => {
+    b.addEventListener('click', () => {
+      if (window.innerWidth <= 540) toggleSidebar();
+    });
+  });
+});
+</script>
+
+</body>
+</html>
